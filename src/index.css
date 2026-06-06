@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-base: #0f0e0c;
+  --color-bg-paper: #16140f;
+  --color-bg-elev: #1f1b16;
+  --color-bg-high: #2a251e;
+
+  --color-lime: #d6ff3f;
+  --color-lime-soft: #b8e029;
+  --color-lime-deep: #6b7f1a;
+  --color-lime-tint: rgba(214, 255, 63, 0.12);
+  --color-lime-line: rgba(214, 255, 63, 0.35);
+
+  --color-rust: #e2552e;
+  --color-amber: #f0b23e;
+  --color-cream: #f5f1e8;
+  --color-bone: #c9c2b0;
+  --color-stone: #8c8678;
+  --color-char: #5c574e;
+
+  --color-good: #6bd96b;
+  --color-bad: #ef6c5e;
+  --color-warn: #f0b23e;
+  --color-info: #6bb6e8;
+
+  --color-rule: #2e2a22;
+  --color-rule-soft: rgba(245, 241, 232, 0.06);
+  --color-rule-strong: rgba(245, 241, 232, 0.14);
+
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-sans: "Onest", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --radius-pill: 999px;
+
+  --animate-marquee: marquee 30s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer utilities {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  :root[data-theme="light"] {
+    --color-bg-base: #f5f1e8;
+    --color-bg-paper: #ffffff;
+    --color-bg-elev: #eae6dd;
+    --color-bg-high: #dfdcd1;
+
+    --color-lime: #b8e029;
+    --color-lime-soft: #9bc21a;
+    --color-lime-deep: #4a5b0b;
+    --color-lime-tint: rgba(184, 224, 41, 0.2);
+    --color-lime-line: rgba(184, 224, 41, 0.4);
+
+    --color-rust: #d64a24;
+    --color-amber: #e29b1c;
+    --color-cream: #0f0e0c;
+    --color-bone: #5c574e;
+    --color-stone: #8c8678;
+    --color-char: #c9c2b0;
+
+    --color-good: #2e8b2e;
+    --color-bad: #d84232;
+    --color-warn: #d08722;
+    --color-info: #3b82f6;
+
+    --color-rule: #dfdcd1;
+    --color-rule-soft: rgba(0, 0, 0, 0.06);
+    --color-rule-strong: rgba(0, 0, 0, 0.14);
+  }
+
+  body {
+    background-color: var(--color-bg-base);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
