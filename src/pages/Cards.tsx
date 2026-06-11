@@ -3,7 +3,7 @@ import { Card, Button, Input, Chip } from "../components/ui";
 import { 
   Copy, CreditCard, Eye, EyeOff, Lock, Unlock, Settings, RefreshCw, 
   SmartphoneNfc, CheckCircle2, ChevronRight, Plus, Check, DollarSign,
-  Trash2, Landmark, Truck, ShieldCheck, ShoppingBag, Globe, AlertCircle, Sparkles
+  Trash2, Landmark, Truck, ShieldCheck, ShoppingBag, Globe, AlertCircle, Sparkles, Zap
 } from "lucide-react";
 import { useToast } from "../components/Toast";
 import { BiometricModal } from "../components/BiometricModal";
@@ -48,7 +48,7 @@ const DEFAULT_CARDS: CardItem[] = [
   {
     id: "card-1",
     type: "physical",
-    name: "Finova Private Slate",
+    name: "Fintech Private Slate",
     brand: "VISA",
     number: "4521 8933 2194 4821",
     last4: "4821",
@@ -135,7 +135,7 @@ export default function Cards() {
     } else if (action === "order-physical") {
       setCreateType("physical");
       setCardDesign("slate");
-      setCardName("Finova Physical Metallic");
+      setCardName("Fintech Physical Metallic");
       setShippingAddress("100 Pine Street Ste 50");
       setShippingCity("San Francisco");
       setShippingZip("94111");
@@ -147,36 +147,36 @@ export default function Cards() {
   // Load state on mount
   useEffect(() => {
     // Load Cards
-    const savedCards = localStorage.getItem("finova_cards");
+    const savedCards = localStorage.getItem("fintech_cards");
     if (savedCards) {
       try {
         setCards(JSON.parse(savedCards));
       } catch (e) {
         setCards(DEFAULT_CARDS);
-        localStorage.setItem("finova_cards", JSON.stringify(DEFAULT_CARDS));
+        localStorage.setItem("fintech_cards", JSON.stringify(DEFAULT_CARDS));
       }
     } else {
       setCards(DEFAULT_CARDS);
-      localStorage.setItem("finova_cards", JSON.stringify(DEFAULT_CARDS));
+      localStorage.setItem("fintech_cards", JSON.stringify(DEFAULT_CARDS));
     }
 
     // Load fiat/cash accounts
-    const savedAccs = localStorage.getItem("finova_accounts");
+    const savedAccs = localStorage.getItem("fintech_accounts");
     if (savedAccs) {
       try {
         setAccounts(JSON.parse(savedAccs).filter((a: any) => a.type === "fiat"));
       } catch (e) {}
     } else {
       const mockAccs = [
-        { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 8450.00, color: "bg-green-500", type: "fiat", primary: true },
-        { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 1240.50, color: "bg-blue-600", type: "fiat" },
-        { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 450200.00, color: "bg-emerald-600", type: "fiat" }
+        { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 100000000.00, color: "bg-green-500", type: "fiat", primary: true },
+        { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 100000000.00, color: "bg-blue-600", type: "fiat" },
+        { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 100000000.00, color: "bg-emerald-600", type: "fiat" }
       ];
       setAccounts(mockAccs);
     }
 
     // Load Transactions
-    const savedTxs = localStorage.getItem("finova_transactions");
+    const savedTxs = localStorage.getItem("fintech_transactions");
     if (savedTxs) {
       try {
         setTransactions(JSON.parse(savedTxs));
@@ -188,12 +188,12 @@ export default function Cards() {
 
   const saveCards = (updatedCards: CardItem[]) => {
     setCards(updatedCards);
-    localStorage.setItem("finova_cards", JSON.stringify(updatedCards));
+    localStorage.setItem("fintech_cards", JSON.stringify(updatedCards));
   };
 
   const syncAccounts = (updatedAccounts: any[]) => {
     // Keep crypto accounts if there is any inside full set
-    const savedAccs = localStorage.getItem("finova_accounts");
+    const savedAccs = localStorage.getItem("fintech_accounts");
     let fullSet = updatedAccounts;
     if (savedAccs) {
       try {
@@ -202,7 +202,7 @@ export default function Cards() {
         fullSet = [...updatedAccounts, ...cryptos];
       } catch (e) {}
     }
-    localStorage.setItem("finova_accounts", JSON.stringify(fullSet));
+    localStorage.setItem("fintech_accounts", JSON.stringify(fullSet));
     setAccounts(updatedAccounts.filter((a: any) => a.type === "fiat"));
   };
 
@@ -388,7 +388,7 @@ export default function Cards() {
       }
 
       // Append transaction audit entry
-      const savedTx = localStorage.getItem("finova_transactions");
+      const savedTx = localStorage.getItem("fintech_transactions");
       let txList = [];
       if (savedTx) {
         try {
@@ -408,12 +408,12 @@ export default function Cards() {
           : `Physical card custom ordered via overnight Express. Shipped to key address. Ending *${numPart3}`,
         refId: `TX-CRD-REG-${Math.floor(100000 + Math.random() * 900000)}`,
         sender: `${cardAccount} Checking Account`,
-        receiver: `Finova Card Vault API`
+        receiver: `Fintech Card Vault API`
       };
 
       const finalTxList = [orderTx, ...txList];
       setTransactions(finalTxList);
-      localStorage.setItem("finova_transactions", JSON.stringify(finalTxList));
+      localStorage.setItem("fintech_transactions", JSON.stringify(finalTxList));
 
       showToast(
         createType === "virtual"
@@ -522,7 +522,7 @@ export default function Cards() {
 
       const finalTxList = [simulatedTx, ...transactions];
       setTransactions(finalTxList);
-      localStorage.setItem("finova_transactions", JSON.stringify(finalTxList));
+      localStorage.setItem("fintech_transactions", JSON.stringify(finalTxList));
 
       showToast(`Successfully simulated transaction of $${spendAmt.toFixed(2)} at ${simMerchant}!`, "success");
     });
@@ -736,7 +736,7 @@ export default function Cards() {
                     className={`flex items-center justify-between p-3 rounded-2 border transition-all cursor-pointer ${
                       i === selectedIdx 
                       ? "bg-bg-base/80 border-lime ring-1 ring-lime/20" 
-                      : "bg-[#111215]/80 border-rule/50 hover:border-rule hover:bg-bg-elev/80"
+                      : "bg-bg-elev/80 border-rule/50 hover:border-rule hover:bg-bg-elev/80"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -757,9 +757,9 @@ export default function Cards() {
 
                     <div className="text-right shrink-0">
                       {c.isFrozen ? (
-                        <span className="text-[8px] bg-rust/10 text-rust border border-rust/40 px-1 rounded-sm uppercase font-black tracking-wider">Locked</span>
+                        <span className="text-[8px] bg-rust/10 text-rust border border-rust/40 px-1 rounded-1 uppercase font-black tracking-wider">Locked</span>
                       ) : (
-                        <span className="text-[9px] text-[#55F085] font-mono font-bold">${c.spendingLimit - c.spendingUsed} avail</span>
+                        <span className="text-[9px] text-lime font-mono font-bold">${c.spendingLimit - c.spendingUsed} avail</span>
                       )}
                     </div>
                   </div>
@@ -793,11 +793,11 @@ export default function Cards() {
                     }} 
                     className="w-full h-10 bg-bg-base border border-rule rounded-2 text-xs font-bold px-3 text-cream focus:outline-none focus:border-lime"
                   >
-                    <option value="Starbucks">☕ Starbucks Cafe</option>
-                    <option value="Netflix">🎬 Netflix Premium</option>
-                    <option value="Amazon">📦 Amazon Grocery</option>
-                    <option value="Uber">🚕 Uber Ride</option>
-                    <option value="ChatGPT Plus">🤖 OpenAI Subscription</option>
+                    <option value="Starbucks">Starbucks Cafe</option>
+                    <option value="Netflix">Netflix Premium</option>
+                    <option value="Amazon">Amazon Grocery</option>
+                    <option value="Uber">Uber Ride</option>
+                    <option value="ChatGPT Plus">OpenAI Subscription</option>
                   </select>
                 </div>
 
@@ -818,9 +818,9 @@ export default function Cards() {
                 <div className="flex items-end">
                   <Button 
                     onClick={handleSimulateSwipe}
-                    className="w-full h-10 bg-lime hover:bg-lime-soft text-bg-base text-xs font-bold uppercase tracking-wider"
+                    className="w-full h-10 bg-lime hover:bg-lime-soft text-bg-base text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
                   >
-                    🚀 Trigger Swipe
+                    <Zap className="w-4 h-4" /> Trigger Swipe
                   </Button>
                 </div>
               </div>
@@ -867,7 +867,7 @@ export default function Cards() {
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="text-[10px] font-bold text-bone uppercase tracking-wider">Daily Spending Limit</div>
-                      <div className="text-xs text-[#55F085] mt-1 font-mono font-bold">
+                      <div className="text-xs text-lime mt-1 font-mono font-bold">
                         ${activeCard.spendingUsed.toLocaleString()} / ${activeCard.spendingLimit.toLocaleString()} used
                       </div>
                     </div>
@@ -990,7 +990,7 @@ export default function Cards() {
 
                       <div className="text-right shrink-0">
                         <span className="font-mono font-bold text-rust">{tx.amount}</span>
-                        <div className="text-[9px] text-[#55F085]/90 font-bold uppercase tracking-wider mt-0.5">{tx.status}</div>
+                        <div className="text-[9px] text-lime/90 font-bold uppercase tracking-wider mt-0.5">{tx.status}</div>
                       </div>
                     </div>
                   ))
@@ -1103,7 +1103,7 @@ export default function Cards() {
                     step="100"
                     value={cardLimit}
                     onChange={(e) => setCardLimit(parseInt(e.target.value))}
-                    className="w-full accent-lime h-1 bg-rule rounded-lg cursor-pointer"
+                    className="w-full accent-lime h-1 bg-rule rounded-3 cursor-pointer"
                   />
                   <div className="flex justify-between text-[8px] text-bone mt-1 font-semibold uppercase">
                     <span>Min: $100</span>
@@ -1131,7 +1131,7 @@ export default function Cards() {
                           : "border-rule/50 hover:border-rule hover:bg-white/5"
                         }`}
                       >
-                        <div className={`w-6 h-4 mx-auto rounded-sm mb-1 ${d.color}`}></div>
+                        <div className={`w-6 h-4 mx-auto rounded-1 mb-1 ${d.color}`}></div>
                         <span className="text-[9px] font-bold block truncate leading-none mt-1">{d.label}</span>
                       </button>
                     ))}

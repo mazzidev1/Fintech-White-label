@@ -13,6 +13,7 @@ import {
   Monitor,
   Moon,
   Sun,
+  X,
 } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
 
@@ -20,6 +21,58 @@ export default function Settings() {
   const [tab, setTab] = useState("profile");
   const { theme, setTheme, actualTheme } = useTheme();
   const { showToast } = useToast();
+
+  // Payment sources state variables
+  const [sources, setSources] = useState<any[]>([]);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newBankName, setNewBankName] = useState("");
+  const [newBankNum, setNewBankNum] = useState("");
+  const [newHolder, setNewHolder] = useState("Adaeze Doe");
+
+  React.useEffect(() => {
+    const saved = localStorage.getItem("fintech_payment_sources");
+    if (saved) {
+      setSources(JSON.parse(saved));
+    } else {
+      const defaultSrc = [
+        { id: "src-1", type: "bank", name: "Guaranty Trust Bank", details: "****4920", holder: "Adaeze Doe" },
+        { id: "src-2", type: "bank", name: "Chase Bank", details: "****1142", holder: "Adaeze Doe" },
+        { id: "src-3", type: "card", name: "Debit Card (Visa)", details: "****5521", holder: "Adaeze Doe" },
+      ];
+      localStorage.setItem("fintech_payment_sources", JSON.stringify(defaultSrc));
+      setSources(defaultSrc);
+    }
+  }, []);
+
+  const handleRemoveSource = (id: string, name: string) => {
+    const updated = sources.filter(s => s.id !== id);
+    setSources(updated);
+    localStorage.setItem("fintech_payment_sources", JSON.stringify(updated));
+    showToast(`Payment method "${name}" unlinked successfully.`, "success");
+  };
+
+  const handleAddSourceSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newBankName || !newBankNum) {
+      showToast("Please fill out all fields.", "error");
+      return;
+    }
+    const last4 = newBankNum.slice(-4) || "9999";
+    const newSrc = {
+      id: "src-" + Date.now(),
+      type: "bank" as const,
+      name: newBankName,
+      details: "****" + last4,
+      holder: newHolder
+    };
+    const updated = [...sources, newSrc];
+    setSources(updated);
+    localStorage.setItem("fintech_payment_sources", JSON.stringify(updated));
+    showToast(`Bank account "${newBankName}" linked successfully!`, "success");
+    setNewBankName("");
+    setNewBankNum("");
+    setShowAddModal(false);
+  };
 
   return (
     <div className="max-w-5xl mx-auto pb-24 lg:pb-8 space-y-6">
@@ -174,34 +227,98 @@ export default function Settings() {
           )}
 
           {tab === "payment" && (
-            <Card className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-bold text-cream">Bank Accounts</h3>
-                <Button size="sm" onClick={() => showToast("Connecting to Plaid to verify account...", "info")}>Add Account</Button>
-              </div>
-
-              <div className="space-y-3">
-                <div className="p-4 border border-rule rounded-3 bg-bg-base flex justify-between items-center">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-pill bg-[#008751]/10 flex items-center justify-center border border-[#008751]/20">
-                      <div className="w-6 h-4 bg-white rounded-sm border border-rule relative overflow-hidden">
-                        <div className="absolute inset-y-0 left-0 w-2 bg-[#008751]"></div>
-                        <div className="absolute inset-y-0 right-0 w-2 bg-[#008751]"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="font-bold text-cream">
-                        Guaranty Trust Bank
-                      </div>
-                      <div className="text-sm text-bone">****4920</div>
-                    </div>
-                  </div>
-                  <Button variant="secondary" size="sm" onClick={() => showToast("Bank account unlinked.", "success")}>
-                    Remove
-                  </Button>
+            <div className="space-y-6">
+              <Card className="p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-lg font-bold text-cream">Bank Accounts & linked payment methods</h3>
+                  <Button size="sm" onClick={() => setShowAddModal(true)}>Add Account</Button>
                 </div>
-              </div>
-            </Card>
+
+                <div className="space-y-3">
+                  {sources.map((src) => (
+                    <div key={src.id} className="p-4 border border-rule rounded-3 bg-bg-base flex justify-between items-center">
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-pill bg-[#008751]/10 flex items-center justify-center border border-[#008751]/20">
+                          <div className="w-6 h-4 bg-white rounded-1 border border-rule relative overflow-hidden">
+                            <div className="absolute inset-y-0 left-0 w-2 bg-[#008751]"></div>
+                            <div className="absolute inset-y-0 right-0 w-2 bg-[#008751]"></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-bold text-cream">
+                            {src.name}
+                          </div>
+                          <div className="text-sm text-bone">
+                            {src.details} <span className="text-xs text-bone/60">({src.holder || "Primary"})</span>
+                          </div>
+                        </div>
+                      </div>
+                      <Button variant="secondary" size="sm" onClick={() => handleRemoveSource(src.id, src.name)}>
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+
+                  {sources.length === 0 && (
+                    <div className="p-8 border border-dashed border-rule rounded-2 text-center text-bone mb-3 text-sm">
+                      No linked accounts. Click "Add Account" to link one now.
+                    </div>
+                  )}
+                </div>
+              </Card>
+
+              {/* Add Account Modal Overlay */}
+              {showAddModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                  <div className="absolute inset-0 bg-bg-base/80 backdrop-blur-sm" onClick={() => setShowAddModal(false)}></div>
+                  <Card className="relative w-full max-w-md p-6 shadow-2xl border border-rule-strong animate-in duration-200">
+                    <button onClick={() => setShowAddModal(false)} className="absolute right-4 top-4 text-bone hover:text-cream transition-colors">
+                      <X className="w-5 h-5" />
+                    </button>
+                    <h3 className="text-lg font-bold text-cream mb-2 font-display">Link Bank Account</h3>
+                    <p className="text-xs text-bone mb-4">Instantly link your external bank account securely via high-grade TLS encryption.</p>
+
+                    <form onSubmit={handleAddSourceSubmit} className="space-y-4">
+                      <div className="space-y-1.5">
+                        <Label>Bank Name</Label>
+                        <Input 
+                          placeholder="e.g. GTBank, Chase, Wells Fargo" 
+                          value={newBankName} 
+                          onChange={e => setNewBankName(e.target.value)} 
+                          required 
+                        />
+                      </div>
+
+                      <div className="space-y-1.5 font-mono">
+                        <Label>Account Number</Label>
+                        <Input 
+                          type="password"
+                          placeholder="e.g. 1012345678" 
+                          maxLength={12}
+                          value={newBankNum} 
+                          onChange={e => setNewBankNum(e.target.value.replace(/\D/g, ""))} 
+                          required 
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label>Account Holder Name</Label>
+                        <Input 
+                          value={newHolder} 
+                          onChange={e => setNewHolder(e.target.value)} 
+                          required 
+                        />
+                      </div>
+
+                      <div className="pt-2 flex justify-end gap-2">
+                        <Button variant="secondary" type="button" onClick={() => setShowAddModal(false)}>Cancel</Button>
+                        <Button type="submit">Link Account</Button>
+                      </div>
+                    </form>
+                  </Card>
+                </div>
+              )}
+            </div>
           )}
 
           {tab === "notifications" && (

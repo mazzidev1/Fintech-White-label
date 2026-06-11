@@ -37,15 +37,15 @@ interface PaymentSource {
 }
 
 const DEFAULT_FIAT_ACCOUNTS: Account[] = [
-  { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 8450.00, color: "bg-green-500", type: "fiat", primary: true },
-  { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 1240.50, color: "bg-blue-600", type: "fiat" },
-  { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 450200.00, color: "bg-emerald-600", type: "fiat" }
+  { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 100000000.00, color: "bg-green-500", type: "fiat", primary: true },
+  { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 100000000.00, color: "bg-blue-600", type: "fiat" },
+  { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 100000000.00, color: "bg-emerald-600", type: "fiat" }
 ];
 
 const DEFAULT_CRYPTO_ACCOUNTS: Account[] = [
-  { id: "btc", currency: "BTC", name: "Bitcoin", symbol: "₿", balance: 0.452, fiatValue: "$28,500.20", color: "bg-[#F7931A]", type: "crypto" },
-  { id: "eth", currency: "ETH", name: "Ethereum", symbol: "Ξ", balance: 2.4, fiatValue: "$8,208.00", color: "bg-[#627EEA]", type: "crypto" },
-  { id: "usdc", currency: "USDC", name: "USD Coin", symbol: "$", balance: 1500.00, fiatValue: "$1,500.00", color: "bg-[#2775CA]", type: "crypto" }
+  { id: "btc", currency: "BTC", name: "Bitcoin", symbol: "₿", balance: 100000000.00, fiatValue: "$6,500,000,000,000.00", color: "bg-[#F7931A]", type: "crypto" },
+  { id: "eth", currency: "ETH", name: "Ethereum", symbol: "Ξ", balance: 100000000.00, fiatValue: "$340,000,000,000.00", color: "bg-[#627EEA]", type: "crypto" },
+  { id: "usdc", currency: "USDC", name: "USD Coin", symbol: "$", balance: 100000000.00, fiatValue: "$100,000,000.00", color: "bg-[#2775CA]", type: "crypto" }
 ];
 
 const DEFAULT_GOALS: SavingsGoal[] = [
@@ -153,26 +153,26 @@ export default function Accounts() {
   // Load state from local storage on mount
   useEffect(() => {
     // 1. Load accounts
-    const savedAccs = localStorage.getItem("finova_accounts");
+    const savedAccs = localStorage.getItem("fintech_accounts");
     if (savedAccs) {
       setAccounts(JSON.parse(savedAccs));
     } else {
       const initial = [...DEFAULT_FIAT_ACCOUNTS, ...DEFAULT_CRYPTO_ACCOUNTS];
-      localStorage.setItem("finova_accounts", JSON.stringify(initial));
+      localStorage.setItem("fintech_accounts", JSON.stringify(initial));
       setAccounts(initial);
     }
 
     // 2. Load goals
-    const savedGoals = localStorage.getItem("finova_goals");
+    const savedGoals = localStorage.getItem("fintech_goals");
     if (savedGoals) {
       setGoals(JSON.parse(savedGoals));
     } else {
-      localStorage.setItem("finova_goals", JSON.stringify(DEFAULT_GOALS));
+      localStorage.setItem("fintech_goals", JSON.stringify(DEFAULT_GOALS));
       setGoals(DEFAULT_GOALS);
     }
 
     // 3. Load linked payment sources
-    const savedSources = localStorage.getItem("finova_payment_sources");
+    const savedSources = localStorage.getItem("fintech_payment_sources");
     if (savedSources) {
       setPaymentSources(JSON.parse(savedSources));
     } else {
@@ -181,19 +181,19 @@ export default function Accounts() {
         { id: "src-2", type: "bank", name: "Chase Bank", details: "****1142", holder: "John Doe" },
         { id: "src-3", type: "card", name: "Debit Card (Visa)", details: "****5521", holder: "John Doe" },
       ];
-      localStorage.setItem("finova_payment_sources", JSON.stringify(DEFAULT_SOURCES));
+      localStorage.setItem("fintech_payment_sources", JSON.stringify(DEFAULT_SOURCES));
       setPaymentSources(DEFAULT_SOURCES);
     }
   }, [activeModal]);
 
   // Sync to local storage helper
   const updateAccountsInStorage = (updatedList: Account[]) => {
-    localStorage.setItem("finova_accounts", JSON.stringify(updatedList));
+    localStorage.setItem("fintech_accounts", JSON.stringify(updatedList));
     setAccounts(updatedList);
   };
 
   const updateGoalsInStorage = (updatedGoals: SavingsGoal[]) => {
-    localStorage.setItem("finova_goals", JSON.stringify(updatedGoals));
+    localStorage.setItem("fintech_goals", JSON.stringify(updatedGoals));
     setGoals(updatedGoals);
   };
 

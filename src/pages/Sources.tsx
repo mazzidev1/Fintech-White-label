@@ -38,17 +38,17 @@ export default function Sources() {
   const [cardHolder, setCardHolder] = useState("John Doe");
 
   useEffect(() => {
-    const stored = localStorage.getItem("finova_payment_sources");
+    const stored = localStorage.getItem("fintech_payment_sources");
     if (stored) {
       setSources(JSON.parse(stored));
     } else {
-      localStorage.setItem("finova_payment_sources", JSON.stringify(DEFAULT_SOURCES));
+      localStorage.setItem("fintech_payment_sources", JSON.stringify(DEFAULT_SOURCES));
       setSources(DEFAULT_SOURCES);
     }
   }, []);
 
   const saveSources = (newSources: PaymentSource[]) => {
-    localStorage.setItem("finova_payment_sources", JSON.stringify(newSources));
+    localStorage.setItem("fintech_payment_sources", JSON.stringify(newSources));
     setSources(newSources);
   };
 

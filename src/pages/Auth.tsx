@@ -6,8 +6,8 @@ import { ArrowLeft, Check, AlertCircle, Eye, EyeOff, Loader2, Mail, ShieldCheck,
 
 function BrandPanel() {
   const testimonials = [
-    { text: "Finova has the deepest liquidity for NGN. I can execute large blocks with minimal slippage and instant settlement.", author: "Kwame O." },
-    { text: "Trading gift cards for Naira used to take hours. On Finova, it's done in under 5 minutes. Game changer.", author: "Amina S." },
+    { text: "Fintech has the deepest liquidity for NGN. I can execute large blocks with minimal slippage and instant settlement.", author: "Kwame O." },
+    { text: "Trading gift cards for Naira used to take hours. On Fintech, it's done in under 5 minutes. Game changer.", author: "Amina S." },
     { text: "The lowest fees I've seen across any platform. A true game changer for African traders.", author: "Chinedu M." }
   ];
   
@@ -61,7 +61,7 @@ function SplitLayout({ children }: { children: React.ReactNode }) {
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
         <Link to="/" className="lg:hidden absolute top-8 right-8 text-xl font-display font-bold text-lime">
-          Finova.
+          Fintech.
         </Link>
         <div className="w-full max-w-sm mx-auto">
           <motion.div
@@ -114,7 +114,7 @@ export function Signup() {
     <SplitLayout>
       <div className="mb-8">
         <h2 className="text-3xl font-display font-bold mb-2 text-cream">Create an account</h2>
-        <p className="text-bone">Join millions of users on Finova today.</p>
+        <p className="text-bone">Join millions of users on Fintech today.</p>
       </div>
 
       <form className="space-y-4" onSubmit={e => { e.preventDefault(); navigate('/verify-email'); }}>
@@ -240,7 +240,7 @@ export function Login() {
     <SplitLayout>
       <div className="mb-8">
         <h2 className="text-3xl font-display font-bold mb-2 text-cream">Welcome back</h2>
-        <p className="text-bone">Securely sign in to your Finova account.</p>
+        <p className="text-bone">Securely sign in to your Fintech account.</p>
       </div>
 
       <AnimatePresence>

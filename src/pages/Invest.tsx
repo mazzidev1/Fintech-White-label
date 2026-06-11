@@ -7,10 +7,11 @@ import {
   ArrowUpRight, ArrowDownLeft, ChevronRight, Check, ArrowRight, HelpCircle
 } from "lucide-react";
 import { BiometricModal } from "../components/BiometricModal";
+import LoansModule from "../components/LoansModule";
 import CommunityInvestModule from "../components/CommunityInvestModule";
 import CommunitySavingsModule from "../components/CommunitySavingsModule";
-import FlexxiSavingsModule from "../components/FlexxiSavingsModule";
 import FlexxiInvestModule from "../components/FlexxiInvestModule";
+import FlexxiSavingsModule from "../components/FlexxiSavingsModule";
 import { useToast } from "../components/Toast";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -101,7 +102,7 @@ export default function Invest() {
   const { showToast } = useToast();
 
   // Load and synchronize user positions & fiat/crypto balances
-  const [fiatBalance, setFiatBalance] = useState(8450.00); 
+  const [fiatBalance, setFiatBalance] = useState(100000000.00); 
   const [fiatAccounts, setFiatAccounts] = useState<any[]>([]);
   const [investmentState, setInvestmentState] = useState<any>({
     stocks: { AAPL: 10.0, TSLA: 2.0, NVDA: 0.0, GOOGL: 0.0, MSFT: 0.0 },
@@ -121,7 +122,7 @@ export default function Invest() {
   // Load everything from localStorage nicely
   const reloadData = () => {
     // Balances
-    const savedAccs = localStorage.getItem("finova_accounts");
+    const savedAccs = localStorage.getItem("fintech_accounts");
     if (savedAccs) {
       try {
         const parsed = JSON.parse(savedAccs);
@@ -131,19 +132,19 @@ export default function Invest() {
       } catch (e) {}
     } else {
       const defaultAccs = [
-        { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 8450.00, color: "bg-green-500", type: "fiat", primary: true },
-        { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 1240.50, color: "bg-blue-600", type: "fiat" },
-        { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 450200.00, color: "bg-emerald-600", type: "fiat" },
-        { id: "btc", currency: "BTC", name: "Bitcoin", symbol: "₿", balance: 0.452, fiatValue: "$28,500.20", color: "bg-[#F7931A]", type: "crypto" },
-        { id: "eth", currency: "ETH", name: "Ethereum", symbol: "Ξ", balance: 2.4, fiatValue: "$8,208.00", color: "bg-[#627EEA]", type: "crypto" },
-        { id: "usdc", currency: "USDC", name: "USD Coin", symbol: "$", balance: 1500.00, fiatValue: "$1,500.00", color: "bg-[#2775CA]", type: "crypto" }
+        { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 100000000.00, color: "bg-green-500", type: "fiat", primary: true },
+        { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 100000000.00, color: "bg-blue-600", type: "fiat" },
+        { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 100000000.00, color: "bg-emerald-600", type: "fiat" },
+        { id: "btc", currency: "BTC", name: "Bitcoin", symbol: "₿", balance: 100000000.00, fiatValue: "$6,500,000,000,000.00", color: "bg-[#F7931A]", type: "crypto" },
+        { id: "eth", currency: "ETH", name: "Ethereum", symbol: "Ξ", balance: 100000000.00, fiatValue: "$340,000,000,000.00", color: "bg-[#627EEA]", type: "crypto" },
+        { id: "usdc", currency: "USDC", name: "USD Coin", symbol: "$", balance: 100000000.00, fiatValue: "$100,000,000.00", color: "bg-[#2775CA]", type: "crypto" }
       ];
-      localStorage.setItem("finova_accounts", JSON.stringify(defaultAccs));
+      localStorage.setItem("fintech_accounts", JSON.stringify(defaultAccs));
       setFiatAccounts(defaultAccs);
     }
 
     // Investments Core Position State
-    const savedInvest = localStorage.getItem("finova_investments_state");
+    const savedInvest = localStorage.getItem("fintech_investments_state");
     if (savedInvest) {
       try {
         const parsed = JSON.parse(savedInvest);
@@ -157,7 +158,7 @@ export default function Invest() {
         ...investmentState,
         activeLoans: ensureRepaymentPlans(investmentState.activeLoans)
       };
-      localStorage.setItem("finova_investments_state", JSON.stringify(stateWithRepayments));
+      localStorage.setItem("fintech_investments_state", JSON.stringify(stateWithRepayments));
       setInvestmentState(stateWithRepayments);
     }
   };
@@ -170,12 +171,12 @@ export default function Invest() {
   }, []);
 
   const saveInvestmentState = (updated: any) => {
-    localStorage.setItem("finova_investments_state", JSON.stringify(updated));
+    localStorage.setItem("fintech_investments_state", JSON.stringify(updated));
     setInvestmentState(updated);
   };
 
   const saveFiatAccounts = (updatedAccs: any[]) => {
-    localStorage.setItem("finova_accounts", JSON.stringify(updatedAccs));
+    localStorage.setItem("fintech_accounts", JSON.stringify(updatedAccs));
     setFiatAccounts(updatedAccs);
     const usd = updatedAccs.find(a => a.currency === "USD");
     if (usd) setFiatBalance(usd.balance);
@@ -184,7 +185,7 @@ export default function Invest() {
 
   // Helper to log transaction
   const logInvestmentTransaction = (type: string, title: string, amount: string, details: string, extra = {}) => {
-    const saved = localStorage.getItem("finova_transactions");
+    const saved = localStorage.getItem("fintech_transactions");
     let txs = [];
     if (saved) {
       try {
@@ -202,7 +203,7 @@ export default function Invest() {
       refId: "TX-" + Math.floor(1000000 + Math.random() * 9000000) + "-INV",
       ...extra
     };
-    localStorage.setItem("finova_transactions", JSON.stringify([newTx, ...txs]));
+    localStorage.setItem("fintech_transactions", JSON.stringify([newTx, ...txs]));
   };
 
   // Active sub-asset select triggers
@@ -221,7 +222,7 @@ export default function Invest() {
         </div>
         <div className="overflow-x-auto w-full -mx-4 px-4 sm:mx-0 sm:px-0">
           <div className="flex items-center bg-bg-elev border border-rule/80 rounded-pill p-1 whitespace-nowrap min-w-max max-w-fit">
-            {["Stocks", "Crypto DEX", "Staking", "Loans", "Community Invest", "Community Savings", "Flexxi Investment", "Flexxi Savings"].map(t => (
+            {["Stocks", "Crypto DEX", "Staking", "Loans", "Community Investment", "Flexxi Investment", "Community Savings", "Flexxi Savings"].map(t => (
               <button 
                 key={t}
                 onClick={() => {
@@ -229,7 +230,7 @@ export default function Invest() {
                   setSearchTerm("");
                 }}
                 className={`px-4 py-1.5 rounded-pill text-xs sm:text-sm font-bold transition-all ${
-                  activeTab === t ? 'bg-[#55F085]/15 text-[#55F085] border border-[#55F085]/30' : 'text-bone hover:text-cream border border-transparent'
+                  activeTab === t ? 'bg-lime/15 text-lime border border-lime/30' : 'text-bone hover:text-cream border border-transparent'
                 }`}
               >
                 {t}
@@ -241,7 +242,7 @@ export default function Invest() {
 
       <div className="grid lg:grid-cols-3 gap-6 items-start">
         {/* Main interactive product display */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className={`space-y-6 ${["Loans", "Community Investment", "Flexxi Investment", "Community Savings", "Flexxi Savings"].includes(activeTab) ? "lg:col-span-3" : "lg:col-span-2"}`}>
           <Card className="p-4 sm:p-6 border-rule-strong bg-bg-elev/50 backdrop-blur-md relative min-h-[500px]">
             {activeTab === "Stocks" && (
               <StocksModule 
@@ -287,6 +288,61 @@ export default function Invest() {
                   saveInvestmentState(updatedState);
                   saveFiatAccounts(updatedAccounts);
                   logInvestmentTransaction("staking", txTitle, amountStr, details, extraInfo);
+                }}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "Loans" && (
+              <LoansModule
+                fiatAccounts={fiatAccounts}
+                onTransact={(updatedAccounts, txTitle, amountStr, details, extraInfo) => {
+                  saveFiatAccounts(updatedAccounts);
+                  logInvestmentTransaction("loan", txTitle, amountStr, details, extraInfo);
+                }}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "Community Investment" && (
+              <CommunityInvestModule
+                fiatAccounts={fiatAccounts}
+                onTransact={(updatedAccounts: any[], txTitle: string, amountStr: string, details: string, extraInfo: any) => {
+                  saveFiatAccounts(updatedAccounts);
+                  logInvestmentTransaction("co-op", txTitle, amountStr, details, extraInfo);
+                }}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "Community Savings" && (
+              <CommunitySavingsModule
+                fiatAccounts={fiatAccounts}
+                onTransact={(updatedAccounts: any[], txTitle: string, amountStr: string, details: string, extraInfo: any) => {
+                  saveFiatAccounts(updatedAccounts);
+                  logInvestmentTransaction("co-op savings", txTitle, amountStr, details, extraInfo);
+                }}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "Flexxi Investment" && (
+              <FlexxiInvestModule
+                fiatAccounts={fiatAccounts}
+                onTransact={(updatedAccounts: any[], txTitle: string, amountStr: string, details: string, extraInfo: any) => {
+                  saveFiatAccounts(updatedAccounts);
+                  logInvestmentTransaction("flexxi-invest", txTitle, amountStr, details, extraInfo);
+                }}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "Flexxi Savings" && (
+              <FlexxiSavingsModule
+                fiatAccounts={fiatAccounts}
+                onTransact={(updatedAccounts: any[], txTitle: string, amountStr: string, details: string, extraInfo: any) => {
+                  saveFiatAccounts(updatedAccounts);
+                  logInvestmentTransaction("flexxi-savings", txTitle, amountStr, details, extraInfo);
                 }}
                 showToast={showToast}
               />
@@ -344,188 +400,55 @@ export default function Invest() {
               />
             )}
 
-            {activeTab === "Loans" && (
-              <LoansModule 
-                fiatBalance={fiatBalance}
-                fiatAccounts={fiatAccounts}
-                activeLoans={investmentState.activeLoans}
-                stocksPositions={investmentState.stocks}
-                stakingPositions={investmentState.staking}
-                onTransact={(updatedLoans, updatedAccounts, txTitle, amountStr, details, extraInfo) => {
-                  const updatedState = {
-                    ...investmentState,
-                    activeLoans: updatedLoans
-                  };
-                  saveInvestmentState(updatedState);
-                  saveFiatAccounts(updatedAccounts);
-                  logInvestmentTransaction("loan", txTitle, amountStr, details, extraInfo);
-                }}
-                showToast={showToast}
-              />
-            )}
 
-            {activeTab === "Community Invest" && (
-              <CommunityInvestModule 
-                fiatAccounts={fiatAccounts}
-                onTransact={(updatedAccounts, txTitle, amountStr, details, extraInfo) => {
-                  saveFiatAccounts(updatedAccounts);
-                  logInvestmentTransaction("community-invest", txTitle, amountStr, details, extraInfo);
-                }}
-                showToast={showToast}
-              />
-            )}
-
-            {activeTab === "Community Savings" && (
-              <CommunitySavingsModule 
-                fiatAccounts={fiatAccounts}
-                onTransact={(updatedAccounts, txTitle, amountStr, details, extraInfo) => {
-                  saveFiatAccounts(updatedAccounts);
-                  logInvestmentTransaction("community-savings", txTitle, amountStr, details, extraInfo);
-                }}
-                showToast={showToast}
-              />
-            )}
-
-            {activeTab === "Flexxi Investment" && (
-              <FlexxiInvestModule 
-                fiatAccounts={fiatAccounts}
-                onTransact={(updatedAccounts, txTitle, amountStr, details, extraInfo) => {
-                  saveFiatAccounts(updatedAccounts);
-                  logInvestmentTransaction("flexxi-invest", txTitle, amountStr, details, extraInfo);
-                }}
-                showToast={showToast}
-              />
-            )}
-
-            {activeTab === "Flexxi Savings" && (
-              <FlexxiSavingsModule 
-                fiatAccounts={fiatAccounts}
-                onTransact={(updatedAccounts, txTitle, amountStr, details, extraInfo) => {
-                  saveFiatAccounts(updatedAccounts);
-                  logInvestmentTransaction("flexxi-savings", txTitle, amountStr, details, extraInfo);
-                }}
-                showToast={showToast}
-              />
-            )}
           </Card>
         </div>
 
-        {/* Dynamic Contextual Directory & Converter tools */}
-        <div className="space-y-6">
-          {/* Active directory list & Watchlists */}
-          <Card className="p-4 sm:p-6 border-rule/80 bg-bg-elev/40 backdrop-blur">
-            <div className="relative mb-4">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bone" />
-              <Input 
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                placeholder={`Search ${activeTab.toLowerCase()} assets...`} 
-                className="pl-9 h-10 w-full bg-bg-base/70 border-rule focus:border-lime/50 text-cream placeholder:text-bone/50 text-xs sm:text-sm" 
-              />
-            </div>
+        {activeTab !== "Loans" && activeTab !== "Community Investment" && activeTab !== "Community Savings" && activeTab !== "Flexxi Investment" && activeTab !== "Flexxi Savings" && (
+          <div className="space-y-6">
+            {/* Dynamic Contextual Directory & Converter tools */}
+            {/* Active directory list & Watchlists */}
+            <Card className="p-4 sm:p-6 border-rule/80 bg-bg-elev/40 backdrop-blur">
+              <div className="relative mb-4">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bone" />
+                <Input 
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  placeholder={`Search ${activeTab.toLowerCase()} assets...`} 
+                  className="pl-9 h-10 w-full bg-bg-base/70 border-rule focus:border-lime/50 text-cream placeholder:text-bone/50 text-xs sm:text-sm" 
+                />
+              </div>
 
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs sm:text-sm font-bold text-cream tracking-tight">Your {activeTab} Holding Positions</h3>
-              {activeTab === "Stocks" && <span className="text-[10px] bg-lime/10 text-lime px-2 py-0.5 rounded-full font-mono uppercase font-bold tracking-widest">Active Market</span>}
-            </div>
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-xs sm:text-sm font-bold text-cream tracking-tight">Your {activeTab} Holding Positions</h3>
+                {activeTab === "Stocks" && <span className="text-[10px] bg-lime/10 text-lime px-2 py-0.5 rounded-full font-mono uppercase font-bold tracking-widest">Active Market</span>}
+              </div>
 
-            <div className="space-y-2 mt-2 max-h-56 overflow-y-auto pr-1">
-              {activeTab === "Stocks" ? (
-                <StocksDirectory 
-                  filter={searchTerm}
-                  positions={investmentState.stocks} 
-                  selected={selectedStock}
-                  onSelect={setSelectedStock}
-                />
-              ) : activeTab === "Crypto DEX" ? (
-                <CryptoDexDirectory 
-                  filter={searchTerm}
-                  accounts={fiatAccounts}
-                />
-              ) : activeTab === "Staking" ? (
-                <StakingDirectory 
-                  filter={searchTerm}
-                  staking={investmentState.staking}
-                  selected={selectedStaking}
-                  onSelect={setSelectedStaking}
-                />
-              ) : activeTab === "Normal Savings" ? (
-                <div className="py-2 px-3 bg-bg-base/30 border border-rule/30 rounded-2 text-xs leading-relaxed text-bone">
-                  <div className="flex justify-between font-bold text-cream mb-1">
-                    <span>Main Savings Vault</span>
-                    <span className="text-lime">5.20% APY</span>
-                  </div>
-                  <div>Liquid deposit. FDIC protection for uninvested fiat holds.</div>
-                  <div className="mt-2 text-cream font-mono font-bold">Principal: ${investmentState.savingsBalance.toLocaleString()}</div>
-                </div>
-              ) : activeTab === "Co-op Savings" ? (
-                <div className="py-2 px-3 bg-bg-base/30 border border-rule/30 rounded-2 text-xs space-y-1.5 text-bone">
-                  <div className="flex justify-between font-semibold text-cream">
-                    <span>Finova Vanguard</span>
-                    <span className="text-lime">${investmentState.coopPools.vanguard.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between font-semibold text-cream">
-                    <span>Horizon Community</span>
-                    <span className="text-lime">${investmentState.coopPools.horizon.toLocaleString()}</span>
-                  </div>
-                  <div className="text-[10px] text-lime font-bold mt-1 uppercase">★ Total Pools locked: ${(investmentState.coopPools.vanguard + investmentState.coopPools.horizon).toLocaleString()}</div>
-                </div>
-              ) : activeTab === "Community Invest" ? (
-                <div className="py-2 px-3 bg-bg-base/30 border border-rule/30 rounded-2 text-xs leading-relaxed text-bone space-y-2">
-                  <div className="flex justify-between font-bold text-cream">
-                    <span>Voltex Shared Pools</span>
-                    <span className="text-[#55F085]">Active Nodes</span>
-                  </div>
-                  <div>Fractional agricultural, real estate, and petrochemical contracts bonded symmetrically with trusted consensus partners.</div>
-                  <div className="text-[10px] text-[#55F085] font-black uppercase">★ Outperforming classic market bounds</div>
-                </div>
-              ) : activeTab === "Community Savings" ? (
-                <div className="py-2 px-3 bg-bg-base/30 border border-rule/30 rounded-2 text-xs leading-relaxed text-bone space-y-2">
-                  <div className="flex justify-between font-bold text-cream">
-                    <span>Escrow Goal Vaults</span>
-                    <span className="text-[#55F085]">Symmetrical</span>
-                  </div>
-                  <div>Collaborative goal-setting and split-payment collections designed to keep all parties bonded symmetrically.</div>
-                  <div className="text-[10px] text-[#55F085] font-black uppercase">★ Peer-validated consensus smart contract</div>
-                </div>
-              ) : activeTab === "Flexxi Investment" ? (
-                <div className="py-2 px-3 bg-bg-base/30 border border-[#55F085]/20 rounded-2 text-xs leading-relaxed text-bone space-y-2">
-                  <div className="flex justify-between font-bold text-cream">
-                    <span>Flexxi Portfolio Nodes</span>
-                    <span className="text-[#55F085]">Compounding</span>
-                  </div>
-                  <div>Direct physical-backed clearing options with high-yielding daily interest compound rates (16% to 21% APY).</div>
-                  <div className="text-[10px] text-[#55F085] font-black uppercase">★ Promoted Green Investment Pool</div>
-                </div>
-              ) : activeTab === "Flexxi Savings" ? (
-                <div className="py-2 px-3 bg-[#55F085]/5 border border-[#55F085]/20 rounded-2 text-xs leading-relaxed text-bone space-y-2">
-                  <div className="flex justify-between font-bold text-cream">
-                    <span>Flexxi Goal Ledgers</span>
-                    <span className="text-[#55F085]">Daily APY</span>
-                  </div>
-                  <div>Locked target savings supporting custom recurring calendar schedules and cooperative joint accounts.</div>
-                  <div className="text-[10px] text-[#55F085] font-black uppercase">★ Multi-currency Escrow Guard</div>
-                </div>
-              ) : (
-                <div className="space-y-1 rounded-2 overflow-hidden">
-                  {investmentState.activeLoans.map((l: any) => (
-                    <div key={l.id} className="p-2.5 bg-bg-base/40 border border-rule/50 rounded-2 text-xs space-y-1">
-                      <div className="flex justify-between font-bold text-cream">
-                        <span>Loan Approved</span>
-                        <span className="text-rose-400 font-mono">${(l.borrowed - l.repaid).toLocaleString(undefined, { maximumFractionDigits: 2 })} left</span>
-                      </div>
-                      <div className="text-[10px] text-bone">Collateralized via: {l.collateral}</div>
-                      <div className="text-[10px] text-lime">Interest accrued: {l.apr}% APR constant</div>
-                    </div>
-                  ))}
-                  {investmentState.activeLoans.length === 0 && (
-                    <div className="text-center py-4 text-xs text-bone">No active collateral lines.</div>
-                  )}
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
+              <div className="space-y-2 mt-2 max-h-56 overflow-y-auto pr-1">
+                {activeTab === "Stocks" ? (
+                  <StocksDirectory 
+                    filter={searchTerm}
+                    positions={investmentState.stocks} 
+                    selected={selectedStock}
+                    onSelect={setSelectedStock}
+                  />
+                ) : activeTab === "Crypto DEX" ? (
+                  <CryptoDexDirectory 
+                    filter={searchTerm}
+                    accounts={fiatAccounts}
+                  />
+                ) : activeTab === "Staking" ? (
+                  <StakingDirectory 
+                    filter={searchTerm}
+                    staking={investmentState.staking}
+                    selected={selectedStaking}
+                    onSelect={setSelectedStaking}
+                  />
+                ) : null}
+              </div>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -717,7 +640,7 @@ function StocksModule({ selectedSym, fiatBalance, fiatAccounts, positions, onTra
           onClick={() => toggleWatchlist(selectedSym)}
           className="w-9 h-9 border border-rule/60 bg-bg-base/40 hover:bg-rule/40 rounded-full flex items-center justify-center transition-colors text-bone hover:text-cream"
         >
-          <Star className={`w-4 h-4 ${watchlist.includes(selectedSym) ? "text-[#55F085]" : ""}`} fill={watchlist.includes(selectedSym) ? "currentColor" : "none"} />
+          <Star className={`w-4 h-4 ${watchlist.includes(selectedSym) ? "text-lime" : ""}`} fill={watchlist.includes(selectedSym) ? "currentColor" : "none"} />
         </button>
       </div>
 
@@ -726,9 +649,9 @@ function StocksModule({ selectedSym, fiatBalance, fiatAccounts, positions, onTra
         <div>
           <div className="text-xs text-bone uppercase tracking-wider font-semibold">Latest Market Value</div>
           <div className="text-3xl sm:text-4xl font-display font-black text-cream tabular-nums mt-1">${priceFormatted}</div>
-          <div className="text-xs text-[#55F085] flex items-center gap-1.5 mt-1 font-bold">
+          <div className="text-xs text-lime flex items-center gap-1.5 mt-1 font-bold">
             <TrendingUp className="w-3.5 h-3.5" /> +$2.14 (+1.22%) Today
-            <span className="w-1.5 h-1.5 bg-[#55F085] rounded-full animate-ping" />
+            <span className="w-1.5 h-1.5 bg-lime rounded-full animate-ping" />
           </div>
         </div>
 
@@ -749,7 +672,7 @@ function StocksModule({ selectedSym, fiatBalance, fiatAccounts, positions, onTra
                 key={tf}
                 onClick={() => setTimeframe(tf)}
                 className={`px-3 py-1 text-[10px] font-bold rounded-1 transition-all ${
-                  timeframe === tf ? "bg-rule text-[#55F085]" : "text-bone hover:text-cream"
+                  timeframe === tf ? "bg-rule text-lime" : "text-bone hover:text-cream"
                 }`}
               >
                 {tf}
@@ -766,8 +689,8 @@ function StocksModule({ selectedSym, fiatBalance, fiatAccounts, positions, onTra
               <YAxis domain={['auto', 'auto']} hide />
               <defs>
                 <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#55F085" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#55F085" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--color-lime)" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="var(--color-lime)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <Tooltip
@@ -784,7 +707,7 @@ function StocksModule({ selectedSym, fiatBalance, fiatAccounts, positions, onTra
               <Area 
                 type="monotone" 
                 dataKey="price" 
-                stroke="#55F085" 
+                stroke="var(--color-lime)" 
                 strokeWidth={2} 
                 fillOpacity={1} 
                 fill="url(#chartGradient)" 
@@ -909,18 +832,18 @@ function StocksModule({ selectedSym, fiatBalance, fiatAccounts, positions, onTra
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-bone">Estimated Brokerage Fee:</span>
-                    <span className="text-[#55F085] font-black uppercase text-[10px]">Free ($0.00)</span>
+                    <span className="text-lime font-black uppercase text-[10px]">Free ($0.00)</span>
                   </div>
                   
                   <div className="border-t border-rule/30 pt-2 mt-2 flex justify-between items-center font-bold">
                     <span className="text-cream">Total Wallet Impact:</span>
-                    <span className={`${tradeAction === "buy" ? "text-rose-400" : "text-[#55F085]"} font-mono`}>
+                    <span className={`${tradeAction === "buy" ? "text-red-400" : "text-lime"} font-mono`}>
                       {tradeAction === "buy" ? `-$${calculatedUSD.toLocaleString()}` : `+$${calculatedUSD.toLocaleString()}`}
                     </span>
                   </div>
                   
                   {tradeAction === "buy" && calculatedUSD > fiatBalance && (
-                    <div className="text-[10px] text-rose-400 font-bold bg-rose-400/5 p-1 rounded mt-2 text-center">
+                    <div className="text-[10px] text-red-400 font-bold bg-red-400/5 p-1 rounded mt-2 text-center">
                       ⚠ Error: Requested spend exceeds available USD balance (${fiatBalance.toLocaleString()})
                     </div>
                   )}
@@ -1067,7 +990,7 @@ function DexModule({ fiatAccounts, onTransact, showToast }: DexModuleProps) {
                   type="button"
                   onClick={() => setPayToken(t)}
                   className={`px-3 py-1 rounded-pill text-[10px] font-bold ${
-                    payToken === t ? "bg-rule text-[#55F085]" : "text-bone hover:text-cream"
+                    payToken === t ? "bg-rule text-lime" : "text-bone hover:text-cream"
                   }`}
                 >
                   {t}
@@ -1090,7 +1013,7 @@ function DexModule({ fiatAccounts, onTransact, showToast }: DexModuleProps) {
               setPayToken(receiveToken);
               setReceiveToken(temp);
             }}
-            className="w-8 h-8 rounded-full bg-rule border-2 border-rule-strong hover:border-[#55F085] flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95"
+            className="w-8 h-8 rounded-full bg-rule border-2 border-rule-strong hover:border-lime flex items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95"
             title="Symmetrical Swap"
           >
             <ArrowRightLeft className="w-3.5 h-3.5 text-lime rotate-90" />
@@ -1118,7 +1041,7 @@ function DexModule({ fiatAccounts, onTransact, showToast }: DexModuleProps) {
                   type="button"
                   onClick={() => setReceiveToken(t)}
                   className={`px-3 py-1 rounded-pill text-[10px] font-bold ${
-                    receiveToken === t ? "bg-rule text-[#55F085]" : "text-bone hover:text-cream"
+                    receiveToken === t ? "bg-rule text-lime" : "text-bone hover:text-cream"
                   }`}
                 >
                   {t}
@@ -1128,7 +1051,7 @@ function DexModule({ fiatAccounts, onTransact, showToast }: DexModuleProps) {
           </div>
           <div className="text-[10px] text-bone font-mono mt-1 pt-1.5 border-t border-rule/20 flex justify-between">
             <span>Price Impact:</span>
-            <span className="text-[#55F085]">-0.01% (Aggregator optimal)</span>
+            <span className="text-lime">-0.01% (Aggregator optimal)</span>
           </div>
         </div>
       </div>
@@ -1146,7 +1069,7 @@ function DexModule({ fiatAccounts, onTransact, showToast }: DexModuleProps) {
               type="button"
               onClick={() => setSlippage(v)}
               className={`py-1 text-[10px] font-bold rounded border ${
-                slippage === v ? "border-[#55F085] bg-[#55F085]/5 text-cream" : "border-rule text-bone hover:border-rule-strong"
+                slippage === v ? "border-lime bg-lime/5 text-cream" : "border-rule text-bone hover:border-rule-strong"
               }`}
             >
               {v}%
@@ -1354,9 +1277,9 @@ function StakingModule({ selectedSym, fiatAccounts, investmentState, onTransact,
           <div>
             <div className="text-[10px] text-bone uppercase tracking-wider flex items-center gap-1">
               <span>Accruing Rewards APY</span>
-              <span className="inline-block w-1.5 h-1.5 bg-[#55F085] rounded-full animate-pulse" />
+              <span className="inline-block w-1.5 h-1.5 bg-lime rounded-full animate-pulse" />
             </div>
-            <div className="text-lg font-bold font-mono text-[#55F085] mt-1 tabular-nums">{liveRewards.toFixed(8)} {selectedSym}</div>
+            <div className="text-lg font-bold font-mono text-lime mt-1 tabular-nums">{liveRewards.toFixed(8)} {selectedSym}</div>
           </div>
         </div>
 
@@ -1384,7 +1307,7 @@ function StakingModule({ selectedSym, fiatAccounts, investmentState, onTransact,
       </div>
 
       {stakingMode === "stake" && (
-        <div className="p-4 bg-[#55F085]/5 border border-[#55F085]/20 rounded-2 space-y-4 animate-in fade-in duration-150">
+        <div className="p-4 bg-lime/5 border border-lime/20 rounded-2 space-y-4 animate-in fade-in duration-150">
           <div className="flex justify-between text-xs">
             <span className="font-bold text-cream">Deposit into Stake validator node</span>
             <span className="text-bone">Wallet Balance: {matchBalanceVal} {selectedSym}</span>
@@ -1452,7 +1375,7 @@ interface HYSAProps {
 function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, savingsEarned, onTransact, showToast }: HYSAProps) {
   // Load personal plans
   const [personalPlans, setPersonalPlans] = useState<any[]>(() => {
-    const saved = localStorage.getItem("finova_personal_savings_plans");
+    const saved = localStorage.getItem("fintech_personal_savings_plans");
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -1479,7 +1402,7 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
 
   // Sync state to localstorage and parent
   useEffect(() => {
-    localStorage.setItem("finova_personal_savings_plans", JSON.stringify(personalPlans));
+    localStorage.setItem("fintech_personal_savings_plans", JSON.stringify(personalPlans));
     
     // Sync current sum of balances to parent savingsBalance
     const totalSum = personalPlans.reduce((sum, p) => sum + p.balance, 0);
@@ -1491,7 +1414,7 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
 
   // Read Co-op plans to compute combined portfolio values
   const coopTotalDetails = useMemo(() => {
-    const saved = localStorage.getItem("finova_coop_plans");
+    const saved = localStorage.getItem("fintech_coop_plans");
     let totalContribution = 0;
     let earned = 120.50; // default base interest
     if (saved) {
@@ -1641,7 +1564,7 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
             <span className="text-xl sm:text-2xl font-mono font-black text-lime">
               +${combinedTotalInterest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="text-[9px] text-[#55F085]/70 block mt-0.5 font-semibold">
+            <span className="text-[9px] text-lime/70 block mt-0.5 font-semibold">
               APY up to 7.50% compounded
             </span>
           </div>
@@ -1685,7 +1608,7 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
         </span>
 
         <div className="w-10 h-10 bg-lime/10 border border-lime/30 text-lime rounded-full flex items-center justify-center mx-auto mb-1">
-          <ShieldCheck className="w-5 h-5 text-[#55F085]" />
+          <ShieldCheck className="w-5 h-5 text-lime" />
         </div>
 
         <div>
@@ -1765,8 +1688,8 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
               {savingsMode === "deposit" ? "Source wallet" : "Destination account"}
             </label>
             {savingsMode === "deposit" ? (
-              <div className="h-10 bg-bg-elev/40 border border-rule rounded-2 flex items-center px-3 text-xs font-semibold text-cream">
-                🇺🇸 USD Checking (*8450)
+              <div className="h-10 bg-bg-elev/40 border border-rule rounded-2 flex items-center px-3 text-xs font-semibold text-cream gap-2">
+                USD Checking (*8450)
               </div>
             ) : (
               <select
@@ -1788,8 +1711,8 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
         {parsedAmount > 0 && (
           <div className="p-3.5 rounded bg-bg-base/60 border border-rule/30 text-xs text-bone font-mono space-y-1.5 leading-relaxed">
             {savingsMode === "deposit" ? (
-              <div className="text-[#55F085]/90 font-sans font-medium">
-                📈 Liquid compound active. Keeping this saved generates approximately{" "}
+              <div className="text-lime/90 font-sans font-medium">
+                Liquid compound active. Keeping this saved generates approximately{" "}
                 <strong className="text-lime">${estimatedGrowth1Yr.toFixed(2)}</strong> absolute yield in 1 year!
               </div>
             ) : (
@@ -1803,8 +1726,8 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
                   <span className="text-cream">1 USD = {destRate.toLocaleString()} {withdrawDest}</span>
                 </div>
                 <div className="flex justify-between border-b border-rule/30 pb-1">
-                  <span>Finova Fee ({withdrawDest === "USD" ? "0.1%" : "0.75%"}):</span>
-                  <span className="text-rose-400">-${feeUSD.toFixed(2)} USD</span>
+                  <span>Fintech Fee ({withdrawDest === "USD" ? "0.1%" : "0.75%"}):</span>
+                  <span className="text-red-400">-${feeUSD.toFixed(2)} USD</span>
                 </div>
                 <div className="flex justify-between pt-1 font-bold">
                   <span className="text-cream">Net Credited Payout:</span>
@@ -1893,7 +1816,7 @@ function NormalSavingsModule({ fiatBalance, fiatAccounts, savingsBalance, saving
                   />
                 </div>
 
-                <div className="p-3 bg-good/5 border border-good/15 rounded text-[11px] text-[#55F085]/90 leading-relaxed font-semibold">
+                <div className="p-3 bg-good/5 border border-good/15 rounded text-[11px] text-lime/90 leading-relaxed font-semibold">
                   APY Yield rate is synchronized automatically to match your priority HYSA tier: <span className="text-lime">5.20% APY compounded monthly</span>. FDIC Safe custody.
                 </div>
 
@@ -1936,7 +1859,7 @@ interface CoopMember {
 function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, onTransact, showToast }: COOPProps) {
   // Read and initialize group plans from localStorage for state permanence
   const [plans, setPlans] = useState<any[]>(() => {
-    const saved = localStorage.getItem("finova_coop_plans");
+    const saved = localStorage.getItem("fintech_coop_plans");
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -1978,12 +1901,12 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
 
   // Save state to localStorage automatically on changes
   useEffect(() => {
-    localStorage.setItem("finova_coop_plans", JSON.stringify(plans));
+    localStorage.setItem("fintech_coop_plans", JSON.stringify(plans));
   }, [plans]);
 
   // Read personal plans from localStorage to compute combined portfolio values
   const personalTotalDetails = useMemo(() => {
-    const saved = localStorage.getItem("finova_personal_savings_plans");
+    const saved = localStorage.getItem("fintech_personal_savings_plans");
     let totalBal = 12045.50;
     let interest = 45.20;
     if (saved) {
@@ -2215,7 +2138,7 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
             <span className="text-xl sm:text-2xl font-mono font-black text-lime">
               +${combinedTotalInterest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="text-[9px] text-[#55F085]/70 block mt-0.5 font-semibold">
+            <span className="text-[9px] text-lime/70 block mt-0.5 font-semibold">
               APY up to 7.50% compounded
             </span>
           </div>
@@ -2295,7 +2218,7 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
           
           {/* Main Info Card */}
           <div className="bg-bg-elev/25 border border-rule p-5 rounded-3 text-center space-y-3 relative overflow-hidden backdrop-blur">
-            <span className="absolute top-3 right-3 text-[10px] font-bold text-[#55F085] bg-[#55F085]/10 px-2 py-0.5 rounded-pill uppercase border border-[#55F085]/30">
+            <span className="absolute top-3 right-3 text-[10px] font-bold text-lime bg-lime/10 px-2 py-0.5 rounded-pill uppercase border border-lime/30">
               {activePlan.apy} APY Yield
             </span>
 
@@ -2381,7 +2304,7 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
                 </label>
                 {savingsMode === "deposit" ? (
                   <div className="h-10 bg-bg-elev/40 border border-rule rounded-2 flex items-center px-3 text-xs font-semibold text-cream">
-                    🇺🇸 USD Checking (*8450)
+                    USD Checking (*8450)
                   </div>
                 ) : (
                   <select
@@ -2403,8 +2326,8 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
             {parsedAmount > 0 && (
               <div className="p-3.5 rounded bg-bg-base/60 border border-rule/30 text-xs text-bone font-mono space-y-1.5 leading-relaxed">
                 {savingsMode === "deposit" ? (
-                  <div className="text-[#55F085]/95">
-                    🚀 Shared multiplier active. Depositing adds to the active collective pool and compiles interest at <span className="text-lime font-bold">7.50% APY</span>!
+                  <div className="text-lime/95">
+                    Shared multiplier active. Depositing adds to the active collective pool and compiles interest at <span className="text-lime font-bold">7.50% APY</span>!
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -2417,8 +2340,8 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
                       <span className="text-cream">1 USD = {destRate.toLocaleString()} {withdrawDest}</span>
                     </div>
                     <div className="flex justify-between border-b border-rule/30 pb-1">
-                      <span>Finova Fee ({withdrawDest === "USD" ? "0.1%" : "0.75%"}):</span>
-                      <span className="text-rose-400">-${feeUSD.toFixed(2)} USD</span>
+                      <span>Fintech Fee ({withdrawDest === "USD" ? "0.1%" : "0.75%"}):</span>
+                      <span className="text-red-400">-${feeUSD.toFixed(2)} USD</span>
                     </div>
                     <div className="flex justify-between pt-1 font-bold">
                       <span className="text-cream">Net Credited Payout:</span>
@@ -2480,7 +2403,7 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
               />
               <Button
                 onClick={handleAddMember}
-                className="bg-bg-elev hover:bg-bg-elev/80 border border-rule text-[#55F085] hover:text-[#55F085]/90 text-xs font-bold px-4 h-10 shrink-0 uppercase tracking-wider"
+                className="bg-bg-elev hover:bg-bg-elev/80 border border-rule text-lime hover:text-lime/90 text-xs font-bold px-4 h-10 shrink-0 uppercase tracking-wider"
               >
                 Add Partner
               </Button>
@@ -2518,7 +2441,7 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
                     {!m.isOwner && (
                       <button
                         onClick={() => handleRemoveMember(m.id, m.name)}
-                        className="text-rust hover:text-rose-400 p-1 border border-transparent hover:border-rust/30 rounded transition active:scale-90 text-[11px] font-bold"
+                        className="text-rust hover:text-red-400 p-1 border border-transparent hover:border-rust/30 rounded transition active:scale-90 text-[11px] font-bold"
                         title="Remove member of coop"
                       >
                         Remove
@@ -2545,7 +2468,7 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
               <div className="w-12 h-12 rounded-full bg-lime/15 border border-lime/30 flex items-center justify-center mx-auto text-lime text-xl font-bold">
                 ✉
               </div>
-              <h3 className="text-sm font-bold uppercase tracking-wider">Invite {lastInvitedExternalName} to Finova</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider">Invite {lastInvitedExternalName} to Fintech</h3>
               <p className="text-bone text-xs leading-relaxed">
                 <span className="text-cream font-bold">{lastInvitedExternalName}</span> represents an external user. Issue them an on-boarding packet so they can join this vault!
               </p>
@@ -2553,14 +2476,14 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
               <div className="bg-bg-base border border-rule-soft p-3 rounded text-left text-xs font-mono space-y-1 select-all relative group cursor-pointer">
                 <div className="text-[9px] uppercase text-lime mb-1 border-b border-rule/30 pb-0.5">Invitation Link Packet</div>
                 <div className="text-bone break-all text-[10px] leading-relaxed">
-                  "Let's grow together! Join my shared Cooperative Vault '{activePlan.title}' on Finova. Earn 7.50% interest APY automatically: https://finova.app/invite?id=ACC-100293&pool={activePlan.id}"
+                  "Let's grow together! Join my shared Cooperative Vault '{activePlan.title}' on Fintech. Earn 7.50% interest APY automatically: https://fintech.app/invite?id=ACC-100293&pool={activePlan.id}"
                 </div>
               </div>
 
               <div className="flex gap-2.5 pt-2">
                 <button
                   onClick={() => {
-                    navigator.clipboard.writeText(`Let's grow together! Join my shared Cooperative Vault '${activePlan.title}' on Finova. Earn 7.50% interest APY automatically: https://finova.app/invite?id=ACC-100293&pool=${activePlan.id}`);
+                    navigator.clipboard.writeText(`Let's grow together! Join my shared Cooperative Vault '${activePlan.title}' on Fintech. Earn 7.50% interest APY automatically: https://fintech.app/invite?id=ACC-100293&pool=${activePlan.id}`);
                     showToast("Invitation packet copied to clipboard!", "success");
                     setShowInviteModal(false);
                     setInviteInput("");
@@ -2587,322 +2510,6 @@ function CoopSavingsModule({ fiatBalance, fiatAccounts, coopBalance, coopPools, 
   );
 }
 
-/* ==========================================
-      6. DEBT INSTANT LOANS MODULE
-========================================== */
-interface LoansProps {
-  fiatBalance: number;
-  fiatAccounts: any[];
-  activeLoans: any[];
-  stocksPositions: any;
-  stakingPositions: any;
-  onTransact: (updatedLoans: any[], updatedAccounts: any[], tTitle: string, amtStr: string, details: string, extra: any) => void;
-  showToast: any;
-}
-
-function LoansModule({ fiatBalance, fiatAccounts, activeLoans, stocksPositions, stakingPositions, onTransact, showToast }: LoansProps) {
-  const [borrowModal, setBorrowModal] = useState(false);
-  const [payAmountInput, setPayAmountInput] = useState("");
-  const [selectedPaybackLoanId, setSelectedPaybackLoanId] = useState<number | null>(null);
-  const [showBio, setShowBio] = useState(false);
-
-  // Forms
-  const [requestedAmount, setRequestedAmount] = useState(2500);
-  const [requestedTerm, setRequestedTerm] = useState(12);
-
-  // Derive maximum lending collateral limit based on user position (Require #1)
-  const collateralValueEstimation = useMemo(() => {
-    // AAPL: $175, TSLA: $210, ETH: $3450
-    const aaplCount = stocksPositions.AAPL || 0;
-    const tslaCount = stocksPositions.TSLA || 0;
-    const ethCount = stakingPositions.ETH || 0;
-
-    const totalVal = (aaplCount * 175) + (tslaCount * 210) + (ethCount * 3450);
-    return totalVal;
-  }, [stocksPositions, stakingPositions]);
-
-  const maxLendingCredit = useMemo(() => {
-    // Up to 60% LTV of available assets
-    const limit = collateralValueEstimation * 0.60;
-    return Math.max(1000, Number(limit.toFixed(2)));
-  }, [collateralValueEstimation]);
-
-  const activeLoanItem = selectedPaybackLoanId !== null ? activeLoans.find(l => l.id === selectedPaybackLoanId) : null;
-  const matchLeft = activeLoanItem ? activeLoanItem.borrowed - activeLoanItem.repaid : 0;
-
-  const handleActiveLoanDisbursal = () => {
-    if (requestedAmount > maxLendingCredit) {
-      showToast(`Collateral limit exceeded. Max available LTV borrow is $${maxLendingCredit.toLocaleString()}`, "error");
-      return;
-    }
-
-    const newLoan = {
-      id: Date.now(),
-      borrowed: requestedAmount,
-      repaid: 0,
-      apr: 4.5,
-      duration: requestedTerm,
-      collateral: `${(requestedAmount / 175).toFixed(1)} AAPL Equiv. Vault Blocked`,
-      date: "Today"
-    };
-
-    const updatedLoans = [...activeLoans, newLoan];
-    const updatedAccounts = fiatAccounts.map((a: any) => {
-      if (a.currency === "USD") {
-        return { ...a, balance: Number((a.balance + requestedAmount).toFixed(2)) };
-      }
-      return a;
-    });
-
-    onTransact(
-      updatedLoans,
-      updatedAccounts,
-      "Instant Loan Approved & Funded",
-      `+$${requestedAmount.toLocaleString()}`,
-      `Disbursed collateral loan principal directly to liquid checking balance over 4.5% APR repayment cycle.`,
-      { network: "Finova Private Debt Ledger", sender: "Debt Issuance Pool", receiver: "USD Checking Balance" }
-    );
-
-    showToast(`Disbursed $${requestedAmount.toLocaleString()} directly to checking account!`, "success");
-    setBorrowModal(false);
-  };
-
-  const handleRepayLoanSuccess = () => {
-    if (!activeLoanItem) return;
-    const amt = parseFloat(payAmountInput);
-    if (isNaN(amt) || amt <= 0) {
-      showToast("Repay volume must be positive.", "error");
-      return;
-    }
-    if (amt > fiatBalance) {
-      showToast("Insufficient checking cash to pay installment.", "error");
-      return;
-    }
-
-    const updatedLoans = activeLoans.map(l => {
-      if (l.id === activeLoanItem.id) {
-        return { ...l, repaid: Number((l.repaid + amt).toFixed(2)) };
-      }
-      return l;
-    }).filter(l => l.repaid < l.borrowed); // clear fully repaid
-
-    const updatedAccounts = fiatAccounts.map((a: any) => {
-      if (a.currency === "USD") {
-        return { ...a, balance: Number((a.balance - amt).toFixed(2)) };
-      }
-      return a;
-    });
-
-    onTransact(
-      updatedLoans,
-      updatedAccounts,
-      "Loan Repayment Executed",
-      `-$${amt.toLocaleString()}`,
-      `Repaid debt principal of active loan approved on ${activeLoanItem.date}`,
-      { network: "Finova Private Debt Ledger", sender: "USD Checking Balance", receiver: "Lending Repayment Box" }
-    );
-
-    showToast(`Paid $${amt.toLocaleString()} successfully on loan.`, "success");
-    setSelectedPaybackLoanId(null);
-    setPayAmountInput("");
-  };
-
-  return (
-    <div className="animate-in fade-in duration-200 text-center space-y-6 max-w-md mx-auto my-4">
-      <div className="w-10 h-10 bg-lime/10 border border-lime/30 text-lime rounded-full flex items-center justify-center mx-auto">
-        <Landmark className="w-5 h-5 text-lime" />
-      </div>
-
-      <div>
-        <h2 className="text-xl sm:text-2xl font-display font-black text-cream leading-none">Instant Debt Lines</h2>
-        <p className="text-bone text-xs leading-normal mt-1.5">
-          Unlock instant liquid cash matching up to LTV (60%) of your stocks and crypto investment indexes. Clear collateral instantly.
-        </p>
-      </div>
-
-      <div className="p-4 bg-bg-base/50 rounded-3 border border-rule text-left space-y-3.5">
-        <div className="flex justify-between items-center text-xs">
-          <span className="text-bone">Aggregated collateral valuation:</span>
-          <span className="text-cream font-mono font-bold">${collateralValueEstimation.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-        </div>
-        <div className="flex justify-between items-center text-xs">
-          <span className="text-bone">Available Instant Credit:</span>
-          <span className="text-lime font-mono font-bold">${maxLendingCredit.toLocaleString()} USD</span>
-        </div>
-
-        <button 
-          onClick={() => setBorrowModal(true)}
-          className="w-full text-xs py-2.5 bg-lime hover:bg-[#55F085] text-bg-base rounded font-black uppercase transition-colors"
-        >
-          Request new credit line
-        </button>
-      </div>
-
-      {activeLoans.length > 0 && (
-        <div className="text-left space-y-2 mt-4">
-          <h4 className="text-[10px] text-bone uppercase tracking-wider font-extrabold select-none">Your active credit lines</h4>
-          {activeLoans.map(l => (
-            <div key={l.id} className="p-3 bg-bg-base/30 border border-rule rounded-2 flex justify-between items-center gap-3">
-              <div className="space-y-1">
-                <div className="text-xs font-bold text-cream">Credit Line Approval ID: LN-{l.id.toString().slice(-4)}</div>
-                <div className="text-[10px] font-mono text-bone">
-                  Principal: <span className="text-cream">${l.borrowed.toLocaleString()}</span> | Paid: <span className="text-[#55F085]">${l.repaid.toLocaleString()}</span>
-                </div>
-                <div className="text-[9px] text-good font-bold uppercase tracking-wider">Collateral Index: {l.collateral}</div>
-              </div>
-              <button 
-                onClick={() => {
-                  setSelectedPaybackLoanId(l.id);
-                  setPayAmountInput("");
-                }}
-                className="px-3 py-1 bg-rule hover:bg-rule-soft text-lime text-[10px] font-black uppercase rounded shrink-0 transition"
-              >
-                Pay installment
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {selectedPaybackLoanId !== null && activeLoanItem && (
-        <div className="p-4 bg-bg-base/70 border border-rule rounded-3 text-left space-y-4 animate-in slide-in-from-bottom-2 duration-150">
-          <div className="flex justify-between items-center pb-2 border-b border-rule/30 text-xs">
-            <span className="font-bold text-cream">Installment Repayment for LN-{activeLoanItem.id.toString().slice(-4)}</span>
-            <span className="text-bone">Checking Liquid: ${fiatBalance.toLocaleString()}</span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 items-center">
-            <div className="relative">
-              <Input
-                type="number"
-                value={payAmountInput}
-                onChange={e => setPayAmountInput(e.target.value)}
-                placeholder="Repayment Size"
-                className="bg-bg-base text-xs h-9 pr-6"
-              />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-bone font-bold">USD</span>
-            </div>
-            
-            <div className="text-[11px] text-bone font-medium">
-              Loan Remaining Debt: <span className="text-rose-400 font-mono font-bold">${matchLeft.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => setSelectedPaybackLoanId(null)}
-              className="flex-1 text-xs py-2 h-9"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => {
-                const val = parseFloat(payAmountInput);
-                if (val <= 0 || val > fiatBalance || val > matchLeft) {
-                  showToast("Amount surpasses checking balance or matches more than total borrowed remains", "error");
-                  return;
-                }
-                setShowBio(true);
-              }}
-              disabled={!payAmountInput || parseFloat(payAmountInput) <= 0 || parseFloat(payAmountInput) > fiatBalance}
-              className="flex-1 text-xs py-2 h-9 leading-none uppercase font-bold"
-            >
-              Sign Installment Payment
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Borrow Modal Request slider sheet */}
-      {borrowModal && (
-        <div className="border border-rule/80 bg-bg-base/50 backdrop-blur rounded-3 p-4 text-left space-y-4 animate-in slide-in-from-bottom-2 duration-150">
-          <div className="flex justify-between items-center pb-2 border-b border-rule/35">
-            <span className="text-xs font-black uppercase text-cream tracking-tight">Active Repayment Calculator</span>
-            <button onClick={() => setBorrowModal(false)} className="text-xs text-bone hover:text-cream underline">Close</button>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-bone">Borrow Amount</span>
-                <span className="text-cream font-bold">${requestedAmount.toLocaleString()}</span>
-              </div>
-              <input 
-                type="range" 
-                min="500" 
-                max={maxLendingCredit} 
-                step="100" 
-                value={requestedAmount} 
-                onChange={e => setRequestedAmount(Number(e.target.value))} 
-                className="w-full h-1 bg-rule rounded-lg appearance-none cursor-pointer accent-lime" 
-                style={{ background: 'var(--color-rule)' }} 
-              />
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs mb-1 mb-1">
-                <span className="text-bone">Amortization Term</span>
-                <span className="text-cream font-bold">{requestedTerm} Months</span>
-              </div>
-              <input 
-                type="range" 
-                min="6" 
-                max="36" 
-                step="6" 
-                value={requestedTerm} 
-                onChange={e => setRequestedTerm(Number(e.target.value))} 
-                className="w-full h-1 bg-rule rounded-lg appearance-none cursor-pointer accent-lime" 
-                style={{ background: 'var(--color-rule)' }} 
-              />
-            </div>
-          </div>
-
-          {/* Computed Loan Cost preview */}
-          {requestedAmount > 0 && (
-            <div className="p-3 bg-bg-base/40 border border-rule/40 rounded-2 space-y-1 text-xs">
-              <div className="flex justify-between">
-                <span className="text-bone">Interest APR:</span>
-                <span className="text-cream font-bold">4.50% constant</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-bone">Monthly Installment Payment:</span>
-                <span className="text-lime font-mono font-bold">
-                  ${((requestedAmount * (1 + 0.045)) / requestedTerm).toFixed(2)} / mo
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-bone">LTV Collateral Margin:</span>
-                <span className="text-[#55F085]">Safe ({(requestedAmount / collateralValueEstimation * 100).toFixed(0)}% Utilized)</span>
-              </div>
-            </div>
-          )}
-
-          <Button
-            onClick={() => {
-              if (requestedAmount > maxLendingCredit) {
-                showToast("Loan credit limits surpassed.", "error");
-                return;
-              }
-              setShowBio(true);
-            }}
-            disabled={requestedAmount <= 0}
-            className="w-full h-10 text-xs text-cream uppercase font-black"
-          >
-            Disburse Instant collateral loan
-          </Button>
-        </div>
-      )}
-
-      <BiometricModal 
-        isOpen={showBio} 
-        onClose={() => setShowBio(false)} 
-        onSuccess={selectedPaybackLoanId !== null ? handleRepayLoanSuccess : handleActiveLoanDisbursal} 
-        actionText="Sign lending collateralized liability authorization" 
-      />
-    </div>
-  );
-}
 
 /* ==========================================
       CENTRALIZED STOCKS DIRECTORY LIST
@@ -2937,7 +2544,7 @@ function StocksDirectory({ filter, positions, selected, onSelect }: any) {
             
             <div className="text-right">
               <span className="font-mono text-xs font-bold block">${d.basePrice.toFixed(2)}</span>
-              <span className="text-[9px] text-[#55F085] flex items-center gap-1 leading-none mt-0.5"><TrendingUp className="w-2.5 h-2.5" /> +1.2%</span>
+              <span className="text-[9px] text-lime flex items-center gap-1 leading-none mt-0.5"><TrendingUp className="w-2.5 h-2.5" /> +1.2%</span>
             </div>
           </div>
         );

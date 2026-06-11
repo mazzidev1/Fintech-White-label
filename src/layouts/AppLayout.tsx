@@ -7,6 +7,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { CurrencyConverterIsland } from '../components/CurrencyConverterIsland';
+import { WalkthroughTutorial } from '../components/WalkthroughTutorial';
 
 const NAV_ITEMS = [
   { icon: <LayoutDashboard className="w-5 h-5"/>, label: "Overview", path: "/app" },
@@ -35,7 +36,7 @@ export function AppLayout() {
       {/* Sidebar Desktop (Hidden on mobile entirely) */}
       <aside className="hidden lg:flex sticky top-0 h-screen left-0 z-40 w-64 bg-bg-paper border-r border-rule flex-col shrink-0">
         <div className="h-16 flex items-center px-6 border-b border-rule shrink-0">
-          <span className="text-xl font-display font-bold text-lime tracking-tight">Finova.</span>
+          <span className="text-xl font-display font-bold text-lime tracking-tight">Fintech.</span>
         </div>
 
         <div className="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-6">
@@ -85,7 +86,7 @@ export function AppLayout() {
         {/* Topbar */}
         <header className="h-16 shrink-0 bg-bg-base/80 backdrop-blur-md border-b border-rule flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
-            <span className="lg:hidden text-xl font-display font-bold text-lime tracking-tight">Finova.</span>
+            <span className="lg:hidden text-xl font-display font-bold text-lime tracking-tight">Fintech.</span>
             <div className="hidden sm:block lg:hidden w-px h-6 bg-rule" />
             <div className="hidden sm:block text-sm text-bone font-medium">Fintech Platform</div>
           </div>
@@ -104,7 +105,8 @@ export function AppLayout() {
         </header>
 
         {/* Dashboard Content area */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
+           <WalkthroughTutorial />
            <Outlet />
         </main>
       </div>

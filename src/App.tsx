@@ -109,6 +109,52 @@ function Placeholder({ title }: { title: string }) {
 }
 
 export default function App() {
+  React.useEffect(() => {
+    try {
+      const savedAccs = localStorage.getItem("fintech_accounts");
+      if (savedAccs) {
+        const parsed = JSON.parse(savedAccs);
+        let updated = false;
+        const mapped = parsed.map((acc: any) => {
+          if (acc) {
+            // Force balance to be at least 100,000,000
+            if (typeof acc.balance === "number" && acc.balance < 100000000) {
+              acc.balance = 100000000;
+              updated = true;
+            }
+            // Update fiatValue formatted string for crypto if applicable
+            if (acc.type === "crypto") {
+              if (acc.currency === "BTC") {
+                acc.fiatValue = "$6,500,000,000,000.00";
+              } else if (acc.currency === "ETH") {
+                acc.fiatValue = "$340,000,000,000.00";
+              } else if (acc.currency === "USDC") {
+                acc.fiatValue = "$100,000,000.00";
+              }
+              updated = true;
+            }
+          }
+          return acc;
+        });
+        if (updated) {
+          localStorage.setItem("fintech_accounts", JSON.stringify(mapped));
+        }
+      } else {
+        const initial = [
+          { id: "usd", currency: "USD", name: "US Dollar", symbol: "$", balance: 100000000.00, color: "bg-green-500", type: "fiat", primary: true },
+          { id: "eur", currency: "EUR", name: "Euro", symbol: "€", balance: 100000000.00, color: "bg-blue-600", type: "fiat" },
+          { id: "ngn", currency: "NGN", name: "Nigerian Naira", symbol: "₦", balance: 100000000.00, color: "bg-emerald-600", type: "fiat" },
+          { id: "btc", currency: "BTC", name: "Bitcoin", symbol: "₿", balance: 100000000.00, fiatValue: "$6,500,000,000,000.00", color: "bg-[#F7931A]", type: "crypto" },
+          { id: "eth", currency: "ETH", name: "Ethereum", symbol: "Ξ", balance: 100000000.00, fiatValue: "$340,000,000,000.00", color: "bg-[#627EEA]", type: "crypto" },
+          { id: "usdc", currency: "USDC", name: "USD Coin", symbol: "$", balance: 100000000.00, fiatValue: "$100,000,000.00", color: "bg-[#2775CA]", type: "crypto" }
+        ];
+        localStorage.setItem("fintech_accounts", JSON.stringify(initial));
+      }
+    } catch (e) {
+      console.error("Migration error", e);
+    }
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider>

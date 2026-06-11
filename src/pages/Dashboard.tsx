@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Card, Button, Chip } from "../components/ui";
 import { useToast } from "../components/Toast";
 import { BiometricModal } from "../components/BiometricModal";
+import { DoodleCard } from "../components/DoodleCard";
 import { Plus, Lock, CheckCircle, Smartphone } from "lucide-react";
 import {
   AreaChart,
@@ -57,11 +58,11 @@ export default function Dashboard() {
   const { showToast } = useToast();
 
   const [cards, setCards] = useState<any[]>([]);
-  const [fiatBalance, setFiatBalance] = useState<number>(8450.00);
+  const [fiatBalance, setFiatBalance] = useState<number>(100000000.00);
 
   useEffect(() => {
     // 1. Retrieve Cards List
-    const savedCards = localStorage.getItem("finova_cards");
+    const savedCards = localStorage.getItem("fintech_cards");
     if (savedCards) {
       try {
         setCards(JSON.parse(savedCards));
@@ -71,7 +72,7 @@ export default function Dashboard() {
         {
           id: "card-1",
           type: "physical",
-          name: "Finova Private Slate",
+          name: "Fintech Private Slate",
           brand: "VISA",
           number: "4521 8933 2194 4821",
           last4: "4821",
@@ -88,12 +89,12 @@ export default function Dashboard() {
           status: "active"
         }
       ];
-      localStorage.setItem("finova_cards", JSON.stringify(defaultCards));
+      localStorage.setItem("fintech_cards", JSON.stringify(defaultCards));
       setCards(defaultCards);
     }
 
     // 2. Retrieve Checking Cash Balance dynamically
-    const savedAccs = localStorage.getItem("finova_accounts");
+    const savedAccs = localStorage.getItem("fintech_accounts");
     if (savedAccs) {
       try {
         const parsed = JSON.parse(savedAccs);
@@ -165,7 +166,7 @@ export default function Dashboard() {
       {/* Top Region */}
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Main Chart Card */}
-        <Card className="lg:col-span-2 p-6 flex flex-col">
+        <DoodleCard className="lg:col-span-2 p-6 flex flex-col" pattern="dots">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
             <div>
               <div className="text-sm text-bone mb-2">
@@ -271,11 +272,11 @@ export default function Dashboard() {
               color="bg-rust/10 text-rust border-rust/20 hover:bg-rust/20"
             />
           </div>
-        </Card>
+        </DoodleCard>
 
         {/* Right Column Top */}
         <div className="space-y-6">
-          <Card className="p-6">
+          <DoodleCard className="p-6" pattern="cross">
             <h3 className="text-sm font-medium text-bone mb-3">
               Available Spend Power
             </h3>
@@ -308,7 +309,7 @@ export default function Dashboard() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {/* Miniature mockup */}
-                        <div className={`w-10 h-6.5 rounded-sm flex items-center justify-center font-black text-[7px] select-none shrink-0 ${
+                        <div className={`w-10 h-6.5 rounded-1 flex items-center justify-center font-black text-[7px] select-none shrink-0 ${
                           card.design === "lime" ? "bg-lime text-bg-base font-bold" :
                           card.design === "gold" ? "bg-amber-400 text-black font-bold" :
                           card.design === "cyber" ? "bg-gradient-to-tr from-[#8a2387] to-[#f27121] text-white font-bold animate-pulse" : "bg-zinc-800 text-cream border border-zinc-700 font-bold"
@@ -330,7 +331,7 @@ export default function Dashboard() {
                         {card.isFrozen ? (
                           <span className="text-[8px] bg-rust/10 text-rust border border-rust/35 px-1.5 py-0.5 rounded uppercase font-black tracking-wider shadow">Locked</span>
                         ) : (
-                          <span className="text-[10px] text-[#55F085] font-mono font-bold">
+                          <span className="text-[10px] text-lime font-mono font-bold">
                             ${(card.spendingLimit - card.spendingUsed).toLocaleString()} left
                           </span>
                         )}
@@ -344,27 +345,27 @@ export default function Dashboard() {
               <div className="mt-4 flex flex-col gap-2">
                 <div className="grid grid-cols-2 gap-2">
                   <Link to="/app/cards?action=create-virtual">
-                    <Button variant="secondary" className="w-full h-10 p-1 text-[11px] font-black border-lime/30 text-lime bg-lime/5">
-                      ⚡ + Virtual
+                    <Button variant="secondary" className="w-full h-10 p-1 text-[11px] font-black border-lime/30 text-lime bg-lime/5 flex items-center justify-center gap-2">
+                       + Virtual
                     </Button>
                   </Link>
                   <Link to="/app/cards?action=order-physical">
-                    <Button className="w-full h-10 p-1 text-[11px] font-black bg-lime text-bg-base hover:bg-lime-soft">
-                      💳 Order Physical
+                    <Button className="w-full h-10 p-1 text-[11px] font-black bg-lime text-bg-base hover:bg-lime-soft flex items-center justify-center gap-2">
+                       Order Physical
                     </Button>
                   </Link>
                 </div>
                 <Link to="/app/cards" className="text-center">
-                  <Button variant="secondary" className="w-full h-9 text-[11px] font-semibold text-bone py-1 hover:text-cream">
-                    ⚙️ Manage Limits & Rules →
+                  <Button variant="secondary" className="w-full h-9 text-[11px] font-semibold text-bone py-1 hover:text-cream flex items-center justify-center gap-1">
+                    Manage Limits & Rules →
                   </Button>
                 </Link>
               </div>
             </div>
-          </Card>
+          </DoodleCard>
 
           {/* Allocation Donut */}
-          <Card className="p-6">
+          <DoodleCard className="p-6" pattern="zigzag">
             <h3 className="font-display font-bold text-cream mb-6">
               Asset Allocation
             </h3>
@@ -409,7 +410,7 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-          </Card>
+          </DoodleCard>
         </div>
       </div>
 

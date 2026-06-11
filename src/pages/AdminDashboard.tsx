@@ -11,7 +11,7 @@ export default function AdminDashboard() {
          <div className="p-6 border-b border-rule">
             <Link to="/app" className="flex items-center gap-2">
                <div className="bg-lime text-bg-base p-1.5 rounded text-xs font-bold leading-none">V</div>
-               <span className="font-display font-medium text-cream tracking-tight text-xl">Finova<span className="text-lime">Admin</span></span>
+               <span className="font-display font-medium text-cream tracking-tight text-xl">Fintech<span className="text-lime">Admin</span></span>
             </Link>
          </div>
          <div className="p-4 flex-1 space-y-1">

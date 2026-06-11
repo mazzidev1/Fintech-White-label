@@ -4,7 +4,7 @@ import {
   Send, Download, ArrowRightLeft, Building, Smartphone, Globe, Receipt, QrCode, X,
   ChevronLeft, ChevronRight, ChevronDown, Clock, Check, Star, Share2, SmartphoneCharging, Lightbulb, 
   Tv, History, User, CheckCircle2, Copy, Percent, ShieldAlert, Coins, HelpCircle, Wallet,
-  Camera, RefreshCw, CreditCard, Link
+  Camera, RefreshCw, CreditCard, Link, Zap, Flame
 } from "lucide-react";
 import { useToast } from "../components/Toast";
 import { BiometricModal } from "../components/BiometricModal";
@@ -27,13 +27,13 @@ const PROVIDERS: Record<UtilityType, Provider[]> = {
     { id: "glo", name: "GLOBACOM", color: "bg-emerald-600", logoText: "GLO" },
     { id: "mtn", name: "MTN Nigeria", color: "bg-[#FFCC00] text-black", logoText: "MTN" },
     { id: "airtel", name: "Airtel Nigeria", color: "bg-red-600", logoText: "Airtel" },
-    { id: "9mobile", name: "9mobile", color: "bg-olive-800 bg-emerald-950", logoText: "9mob" }
+    { id: "9mobile", name: "9mobile", color: "bg-olive-800 bg-bg-high", logoText: "9mob" }
   ],
   data: [
     { id: "glo", name: "GLOBACOM", color: "bg-emerald-600", logoText: "GLO" },
     { id: "mtn", name: "MTN Nigeria", color: "bg-[#FFCC00] text-black", logoText: "MTN" },
     { id: "airtel", name: "Airtel Nigeria", color: "bg-red-600", logoText: "Airtel" },
-    { id: "9mobile", name: "9mobile", color: "bg-emerald-950", logoText: "9mob" }
+    { id: "9mobile", name: "9mobile", color: "bg-bg-high", logoText: "9mob" }
   ],
   electricity: [
     { id: "ikeja", name: "Ikeja Electricity (IKEDC)", color: "bg-amber-600", logoText: "IKEDC" },
@@ -135,8 +135,8 @@ export default function Payments() {
   const [currentStep, setCurrentStep] = useState<"form" | "confirm" | "pin" | "success">("form");
 
   // User Accounts & Balances State
-  const [nairaBalance, setNairaBalance] = useState<number>(450200.00);
-  const [usdBalance, setUsdBalance] = useState<number>(8450.00);
+  const [nairaBalance, setNairaBalance] = useState<number>(100000000.00);
+  const [usdBalance, setUsdBalance] = useState<number>(100000000.00);
   const [cashbackBalance, setCashbackBalance] = useState<number>(1250.00);
   const [useCashback, setUseCashback] = useState<boolean>(false);
   const [digits, setDigits] = useState<string[]>([]);
@@ -166,13 +166,17 @@ export default function Payments() {
   const [selectedTvPlan, setSelectedTvPlan] = useState<any>(null);
 
   // Rich Send Money States
-  const [sendType, setSendType] = useState<"bank" | "finova">("bank");
+  const [sendType, setSendType] = useState<"bank" | "fintech">("bank");
   const [sendUserIdentifier, setSendUserIdentifier] = useState("");
   const [sendBankName, setSendBankName] = useState("Guaranty Trust Bank (GTBank)");
   const [sendAccountNum, setSendAccountNum] = useState("");
   const [sendAccountHolderName, setSendAccountHolderName] = useState("");
   const [sendAmount, setSendAmount] = useState<number | null>(null);
-  const [sendCurrency, setSendCurrency] = useState<"NGN" | "USD">("NGN");
+  const [sendSourceAcc, setSendSourceAcc] = useState<string>("ngn");
+  const [convertFromAcc, setConvertFromAcc] = useState<string>("usd");
+  const [convertToAcc, setConvertToAcc] = useState<string>("ngn");
+  const [convertAmount, setConvertAmount] = useState<number | null>(null);
+  const [allAccounts, setAllAccounts] = useState<any[]>([]);
   const [sendDescription, setSendDescription] = useState("");
   const [showBankDropdown, setShowBankDropdown] = useState(false);
 
@@ -205,10 +209,11 @@ export default function Payments() {
   // Load balances and transaction history
   useEffect(() => {
     // Balances
-    const savedAccs = localStorage.getItem("finova_accounts");
+    const savedAccs = localStorage.getItem("fintech_accounts");
     if (savedAccs) {
       try {
         const parsed = JSON.parse(savedAccs);
+        setAllAccounts(parsed);
         const usdAcc = parsed.find((a: any) => a.currency === "USD");
         const ngnAcc = parsed.find((a: any) => a.currency === "NGN");
         if (usdAcc) setUsdBalance(usdAcc.balance);
@@ -217,15 +222,15 @@ export default function Payments() {
     }
 
     // Cashback
-    const savedCashback = localStorage.getItem("finova_cashback");
+    const savedCashback = localStorage.getItem("fintech_cashback");
     if (savedCashback) {
       setCashbackBalance(parseFloat(savedCashback));
     } else {
-      localStorage.setItem("finova_cashback", "1250.00");
+      localStorage.setItem("fintech_cashback", "1250.00");
     }
 
     // Load recent transfers
-    const savedTxs = localStorage.getItem("finova_transactions");
+    const savedTxs = localStorage.getItem("fintech_transactions");
     if (savedTxs) {
       try {
         setRecentTransactions(JSON.parse(savedTxs).slice(0, 4));
@@ -278,6 +283,8 @@ export default function Payments() {
       handleLaunchUtility("send");
     } else if (title === "Request Money") {
       handleLaunchUtility("request");
+    } else if (title === "Convert") {
+      handleLaunchUtility("convert");
     } else if (title === "Global Transfer") {
       handleLaunchUtility("global");
     } else if (title === "Scan to Pay") {
@@ -292,7 +299,7 @@ export default function Payments() {
     showToast(`Successfully authorized ${amount} transfer to ${target}`, "success");
     
     // Append to transactions list
-    const saved = localStorage.getItem("finova_transactions") || "[]";
+    const saved = localStorage.getItem("fintech_transactions") || "[]";
     try {
       const parsed = JSON.parse(saved);
       const newTx = {
@@ -302,11 +309,11 @@ export default function Payments() {
         date: "Just now",
         amount: `-${amount}`,
         status: "Completed",
-        details: `Online transfer via Finova Panel`,
+        details: `Online transfer via Fintech Panel`,
         refId: `TX-${Math.floor(1000000 + Math.random() * 9000000)}`
       };
       const updated = [newTx, ...parsed];
-      localStorage.setItem("finova_transactions", JSON.stringify(updated));
+      localStorage.setItem("fintech_transactions", JSON.stringify(updated));
       setRecentTransactions(updated.slice(0, 4));
     } catch(e){}
   };
@@ -340,7 +347,6 @@ export default function Payments() {
     setSendAccountNum("");
     setSendAccountHolderName("");
     setSendAmount(null);
-    setSendCurrency("NGN");
     setSendDescription("");
 
     setRequestType("direct");
@@ -457,22 +463,24 @@ export default function Payments() {
         return;
       }
       
-      const balanceToCompare = sendCurrency === "USD" ? usdBalance : nairaBalance;
+      const activeSourceAcc = allAccounts.find(a => a.id === sendSourceAcc) || allAccounts[0] || {};
+      const balanceToCompare = activeSourceAcc.balance || 0;
       if (balanceToCompare < amount) {
-        showToast(`Insufficient funds in your ${sendCurrency} wallet.`, "error");
+        showToast(`Insufficient funds in your ${activeSourceAcc.name || 'Naira'} wallet.`, "error");
         return;
       }
 
       setLastBilledDetails({
         utility: "send",
-        providerName: sendType === "bank" ? sendBankName : "Finova P2P User",
+        providerName: sendType === "bank" ? (activeSourceAcc.type === "crypto" ? "External Wallet" : sendBankName) : "Fintech P2P User",
         amount: amount,
-        currency: sendCurrency,
+        currency: activeSourceAcc.currency || "NGN",
         target: getTargetReferenceIdentifier(),
         cashbackEarned: getBilledCashbackEarned(),
-        planName: sendType === "bank" ? `Bank Transfer to ${sendAccountHolderName || "ADEWALE J. GREGORY"}` : `Direct Send to @${sendUserIdentifier}`,
+        planName: sendType === "bank" ? `${activeSourceAcc.type === "crypto" ? 'Crypto Transfer' : 'Bank Transfer'} to ${sendAccountHolderName || "ADEWALE J. GREGORY"}` : `Direct Send to @${sendUserIdentifier}`,
         description: sendDescription || "P2P Settlement Direct",
-        details: sendType === "bank" ? `Acc No: ${sendAccountNum}` : `Username: ${sendUserIdentifier}`
+        details: sendType === "bank" ? `${activeSourceAcc.type === "crypto" ? 'Address' : 'Acc No'}: ${sendAccountNum}` : `Username: ${sendUserIdentifier}`,
+        sourceAccountId: activeSourceAcc.id
       });
       setCurrentStep("confirm");
       return;
@@ -489,11 +497,11 @@ export default function Payments() {
         showToast("Please enter a valid amount to request", "error");
         return;
       }
-      const finalLink = `https://finova.pay/req/${requestType === "direct" ? requestUserIdentifier : "user"}-${amount}-${requestCurrency.toLowerCase()}`;
+      const finalLink = `https://fintech.pay/req/${requestType === "direct" ? requestUserIdentifier : "user"}-${amount}-${requestCurrency.toLowerCase()}`;
       setGeneratedRequestLink(finalLink);
       setLastBilledDetails({
         utility: "request",
-        providerName: "Finova Request Link Generator",
+        providerName: "Fintech Request Link Generator",
         amount: amount,
         currency: requestCurrency,
         target: getTargetReferenceIdentifier(),
@@ -648,36 +656,63 @@ export default function Payments() {
     const item = lastBilledDetails;
     if (!item) return;
 
-    // Determine cashback discount applied
-    const isUSD = item.currency === "USD";
-    const discount = (!isUSD && useCashback) ? Math.min(cashbackBalance, 50) : 0; 
+    // We either deduct from a specific crypto/fiat account or fallback to NGN/USD
+    const targetSourceId = item.sourceAccountId || (item.currency === "USD" ? "usd" : "ngn");
+    const activeAcc = allAccounts.find(a => a.id === targetSourceId);
+    
+    // Determine cashback discount applied (only for NGN)
+    const isNGN = !activeAcc ? (item.currency !== "USD") : (activeAcc.id === "ngn");
+    const discount = (isNGN && useCashback) ? Math.min(cashbackBalance, 50) : 0; 
     const finalAmount = Math.max(0, item.amount - discount);
     
     // Balance check
-    if (isUSD) {
-      if (usdBalance < finalAmount) {
-        showToast("Insufficient Dollar Wallet balance. Please top up or exchange.", "error");
-        setCurrentStep("form");
-        return;
-      }
-    } else {
-      if (nairaBalance < finalAmount) {
-        showToast("Insufficient Naira Wallet balance. Please top up or choose another account.", "error");
-        setCurrentStep("form");
-        return;
+    if (activeAcc && activeAcc.balance < finalAmount) {
+      showToast(`Insufficient ${activeAcc.name || "Wallet"} balance. Please top up or choose another account.`, "error");
+      setCurrentStep("form");
+      return;
+    } else if (!activeAcc) {
+      if (item.currency === "USD" && usdBalance < finalAmount) {
+        showToast("Insufficient Dollar Wallet balance. Please top up or exchange.", "error"); return;
+      } else if (item.currency !== "USD" && nairaBalance < finalAmount) {
+        showToast("Insufficient Naira Wallet balance. Please top up or exchange.", "error"); return;
       }
     }
 
     // Mutate and Save
-    let updatedNaira = nairaBalance;
-    let updatedUsd = usdBalance;
-
-    if (isUSD) {
-      updatedUsd = usdBalance - finalAmount;
-      setUsdBalance(updatedUsd);
+    let updatedAccs = [...allAccounts];
+    if (activeAcc) {
+      const idx = updatedAccs.findIndex(a => a.id === activeAcc.id);
+      if (idx !== -1) {
+        updatedAccs[idx].balance -= finalAmount;
+        
+        // Handle conversion target if applicable
+        if (item.utility === "convert" && item.targetAccountId) {
+          const targetIdx = updatedAccs.findIndex(a => a.id === item.targetAccountId);
+          if (targetIdx !== -1) {
+            // Give a fixed mock exchange rate for demonstration
+            let rate = 1; 
+            const s = activeAcc.currency; 
+            const t = updatedAccs[targetIdx].currency;
+            if (s === "USD" && t === "NGN") rate = 1150;
+            if (s === "NGN" && t === "USD") rate = 1/1150;
+            if (s === "BTC" && t === "USD") rate = 65000;
+            if (s === "USD" && t === "BTC") rate = 1/65000;
+            
+            // Standard multiplier
+            const converted = finalAmount * rate;
+            updatedAccs[targetIdx].balance += converted;
+          }
+        }
+        
+        setAllAccounts(updatedAccs);
+        const uIdx = updatedAccs.find(a => a.id === "usd");
+        if (uIdx) setUsdBalance(uIdx.balance);
+        const nIdx = updatedAccs.find(a => a.id === "ngn");
+        if (nIdx) setNairaBalance(nIdx.balance);
+      }
     } else {
-      updatedNaira = nairaBalance - finalAmount;
-      setNairaBalance(updatedNaira);
+      if (item.currency === "USD") setUsdBalance(u => u - finalAmount);
+      else setNairaBalance(n => n - finalAmount);
     }
 
     const addedCashback = item.cashbackEarned || 0;
@@ -685,23 +720,13 @@ export default function Payments() {
     setCashbackBalance(finalCashbackPool);
 
     // Persist Accounts
-    const savedAccs = localStorage.getItem("finova_accounts");
-    if (savedAccs) {
-      try {
-        const parsed = JSON.parse(savedAccs);
-        const ngnOpt = parsed.find((a: any) => a.currency === "NGN");
-        const usdOpt = parsed.find((a: any) => a.currency === "USD");
-        if (ngnOpt) ngnOpt.balance = updatedNaira;
-        if (usdOpt) usdOpt.balance = updatedUsd;
-        localStorage.setItem("finova_accounts", JSON.stringify(parsed));
-      } catch (e) {}
-    }
+    localStorage.setItem("fintech_accounts", JSON.stringify(updatedAccs));
 
     // Persist Cashback Pool
-    localStorage.setItem("finova_cashback", finalCashbackPool.toFixed(2));
+    localStorage.setItem("fintech_cashback", finalCashbackPool.toFixed(2));
 
     // Save transaction
-    const savedTxs = localStorage.getItem("finova_transactions") || "[]";
+    const savedTxs = localStorage.getItem("fintech_transactions") || "[]";
     try {
       const parsedTxs = JSON.parse(savedTxs);
       
@@ -712,6 +737,8 @@ export default function Payments() {
         finalTitle = `Wire to ${globalRecipientName}`;
       } else if (item.utility === "scan") {
         finalTitle = `QR Payment to ${item.providerName}`;
+      } else if (item.utility === "convert") {
+        finalTitle = `Swap to ${allAccounts.find(a => a.id === item.targetAccountId)?.currency || ""}`;
       } else {
         const labelShort = item.utility.charAt(0).toUpperCase() + item.utility.slice(1);
         finalTitle = `${item.providerName} ${labelShort}`;
@@ -719,23 +746,26 @@ export default function Payments() {
 
       const displayTx = {
         id: Date.now(),
-        type: item.utility === "send" || item.utility === "global" ? "transfer" : "card",
+        type: item.utility === "send" || item.utility === "global" ? "transfer" : (item.utility === "convert" ? "swap" : "card"),
         title: finalTitle,
         date: "Today, Just Now",
-        amount: `-${isUSD ? '$' : '₦'}${finalAmount.toLocaleString()}`,
+        amount: `-${activeAcc?.symbol || (item.currency === 'USD' ? '$' : '₦')}${finalAmount.toLocaleString()}`,
         status: "Completed",
         details: `${item.planName} ${item.description ? `(Note: ${item.description})` : `for ${item.target}`}`,
         refId: `TX-${Math.floor(1000000 + Math.random() * 9000000)}`
       };
       
       const newTxs = [displayTx, ...parsedTxs];
-      localStorage.setItem("finova_transactions", JSON.stringify(newTxs));
+      localStorage.setItem("fintech_transactions", JSON.stringify(newTxs));
       setRecentTransactions(newTxs.slice(0, 4));
     } catch(e){}
 
     showToast("Transaction successfully authorized!", "success");
     setCurrentStep("success");
   };
+
+  const activeSourceAcc = allAccounts.find(a => a.id === sendSourceAcc) || allAccounts[0] || {};
+  const isCrypto = activeSourceAcc.type === "crypto";
 
   return (
     <div className="space-y-6 sm:space-y-8 max-w-5xl mx-auto pb-24 lg:pb-0" id="payments-page-root">
@@ -751,7 +781,7 @@ export default function Payments() {
           <div className="bg-lime/10 border border-lime-line/55 rounded-3 p-3 flex items-center gap-3">
             <Coins className="w-5 h-5 text-lime" />
             <div>
-              <div className="text-[10px] text-bone uppercase tracking-wider font-semibold">Finova Reward Pool</div>
+              <div className="text-[10px] text-bone uppercase tracking-wider font-semibold">Fintech Reward Pool</div>
               <div className="text-sm font-bold text-cream font-mono">₦{cashbackBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })} Cashback</div>
             </div>
           </div>
@@ -781,6 +811,7 @@ export default function Payments() {
                   {selectedUtility === "electricity" && "Electricity Voucher"}
                   {selectedUtility === "tv" && "Cable TV Subscription"}
                   {selectedUtility === "send" && "Send Money Transfer"}
+                  {selectedUtility === "convert" && "Swap & Convert"}
                   {selectedUtility === "request" && "Request Money Link"}
                   {selectedUtility === "global" && "Global Direct Transfer"}
                   {selectedUtility === "scan" && "Scan & Pay QR"}
@@ -790,10 +821,10 @@ export default function Payments() {
             
             {/* Quick stats on target currency Naira wallet balance */}
             <div className="text-right hidden sm:block">
-              {selectedUtility === "global" || (selectedUtility === "send" && sendCurrency === "USD") ? (
+              {selectedUtility === "global" || selectedUtility === "send" ? (
                 <>
-                  <div className="text-[10px] text-bone uppercase tracking-wider font-semibold">Dollar Balance</div>
-                  <div className="text-sm font-mono font-bold text-cream">${usdBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                  <div className="text-[10px] text-bone uppercase tracking-wider font-semibold">{activeSourceAcc.name || "Naira"} Balance</div>
+                  <div className="text-sm font-mono font-bold text-cream">{activeSourceAcc.symbol || "₦"}{(activeSourceAcc.balance || 0).toLocaleString(undefined, { minimumFractionDigits: isCrypto ? 4 : 2 })}</div>
                 </>
               ) : (
                 <>
@@ -833,15 +864,15 @@ export default function Payments() {
                           To Bank Account
                         </button>
                         <button
-                          onClick={() => setSendType("finova")}
+                          onClick={() => setSendType("fintech")}
                           className={`flex-1 py-2.5 rounded-2 text-xs font-bold transition-all text-center flex items-center justify-center gap-2 ${
-                            sendType === "finova" 
+                            sendType === "fintech" 
                               ? "bg-lime text-bg-base font-extrabold shadow-md" 
                               : "text-bone hover:text-cream hover:bg-rule/10"
                           }`}
                         >
                           <User className="w-4 h-4" />
-                          To Finova Handle
+                          To Fintech Handle
                         </button>
                       </div>
 
@@ -849,51 +880,44 @@ export default function Payments() {
                         {/* Source Wallet selector */}
                         <div>
                           <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Spend From Account</label>
-                          <div className="grid grid-cols-2 gap-3">
-                            <button
-                              onClick={() => {
-                                setSendCurrency("NGN");
-                                if (sendAmount && sendAmount > nairaBalance) setSendAmount(null);
-                              }}
-                              className={`p-3 rounded-2 border text-left transition-all ${
-                                sendCurrency === "NGN"
-                                  ? "bg-lime-tint border-lime text-lime"
-                                  : "bg-bg-base border-rule text-bone hover:border-rule-strong"
-                              }`}
-                            >
-                              <div className="text-[10px] uppercase font-bold tracking-wider">Naira Wallet</div>
-                              <div className="text-sm font-mono font-bold mt-1">₦{nairaBalance.toLocaleString()}</div>
-                            </button>
-                            <button
-                              onClick={() => {
-                                setSendCurrency("USD");
-                                if (sendAmount && sendAmount > usdBalance) setSendAmount(null);
-                              }}
-                              className={`p-3 rounded-2 border text-left transition-all ${
-                                sendCurrency === "USD"
-                                  ? "bg-lime-tint border-lime text-lime"
-                                  : "bg-bg-base border-rule text-bone hover:border-rule-strong"
-                              }`}
-                            >
-                              <div className="text-[10px] uppercase font-bold tracking-wider">Dollar Wallet</div>
-                              <div className="text-sm font-mono font-bold mt-1">${usdBalance.toLocaleString()}</div>
-                            </button>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {allAccounts.map(acc => (
+                              <button
+                                key={acc.id}
+                                onClick={() => {
+                                  setSendSourceAcc(acc.id);
+                                  if (sendAmount && sendAmount > acc.balance) setSendAmount(null);
+                                }}
+                                className={`p-3 rounded-2 border text-left transition-all ${
+                                  sendSourceAcc === acc.id
+                                    ? "bg-lime-tint border-lime text-lime"
+                                    : "bg-bg-base border-rule text-bone hover:border-rule-strong"
+                                }`}
+                              >
+                                <div className="text-[10px] uppercase font-bold tracking-wider truncate">{acc.name} Wallet</div>
+                                <div className="text-sm font-mono font-bold mt-1">
+                                  {acc.type === "crypto" ? `${acc.symbol}${acc.balance}` : `${acc.symbol}${acc.balance.toLocaleString()}`}
+                                </div>
+                              </button>
+                            ))}
                           </div>
                         </div>
 
                         {sendType === "bank" ? (
                           <div className="space-y-4">
                             <div className="relative">
-                              <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Destination Bank</label>
+                              <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">
+                                {isCrypto ? "Destination Crypto Address" : "Destination Bank"}
+                              </label>
                               <button
-                                onClick={() => setShowBankDropdown(!showBankDropdown)}
+                                onClick={() => !isCrypto && setShowBankDropdown(!showBankDropdown)}
                                 className="w-full h-12 bg-bg-base border border-rule hover:border-lime/40 rounded-2 px-3 flex items-center justify-between transition-colors text-left"
                               >
-                                <span className="text-sm font-medium text-cream">{sendBankName}</span>
-                                <ChevronDown className="w-4 h-4 text-bone" />
+                                <span className="text-sm font-medium text-cream">{isCrypto ? "External Wallet" : sendBankName}</span>
+                                {!isCrypto && <ChevronDown className="w-4 h-4 text-bone" />}
                               </button>
 
-                              {showBankDropdown && (
+                              {showBankDropdown && !isCrypto && (
                                 <>
                                   <div className="fixed inset-0 z-40" onClick={() => setShowBankDropdown(false)}></div>
                                   <div className="absolute left-0 right-0 mt-2 bg-bg-elev border border-rule-strong rounded-3 shadow-2xl z-50 p-2 max-h-56 overflow-y-auto">
@@ -918,28 +942,32 @@ export default function Payments() {
 
                             <div>
                               <div className="flex justify-between items-center mb-1.5">
-                                <label className="text-[11px] text-bone uppercase tracking-wider block">10-Digit Account Number</label>
-                                <button 
-                                  onClick={() => {
-                                    setSendAccountNum("2091484120");
-                                    showToast("Autofilled beneficiary check account", "info");
-                                  }}
-                                  className="text-xs text-lime hover:underline"
-                                >
-                                  Saved Beneficiaries
-                                </button>
+                                <label className="text-[11px] text-bone uppercase tracking-wider block">
+                                  {isCrypto ? "Wallet Address" : "10-Digit Account Number"}
+                                </label>
+                                {!isCrypto && (
+                                  <button 
+                                    onClick={() => {
+                                      setSendAccountNum("2091484120");
+                                      showToast("Autofilled beneficiary check account", "info");
+                                    }}
+                                    className="text-xs text-lime hover:underline"
+                                  >
+                                    Saved Beneficiaries
+                                  </button>
+                                )}
                               </div>
                               <input 
                                 type="text"
-                                maxLength={10}
-                                placeholder="e.g. 0124598103"
+                                maxLength={isCrypto ? undefined : 10}
+                                placeholder={isCrypto ? `e.g. 0x... or ${activeSourceAcc.currency} address` : "e.g. 0124598103"}
                                 value={sendAccountNum}
-                                onChange={(e) => setSendAccountNum(e.target.value.replace(/\D/g, ""))}
+                                onChange={(e) => setSendAccountNum(isCrypto ? e.target.value : e.target.value.replace(/\D/g, ""))}
                                 className="w-full bg-bg-base border border-rule hover:border-lime/40 focus:border-lime p-3 rounded-2 text-cream font-mono text-sm outline-none transition-colors"
                               />
                             </div>
 
-                            {sendAccountHolderName && (
+                            {sendAccountHolderName && !isCrypto && (
                               <div className="p-3 rounded-2 bg-lime-tint/10 border border-lime-line/25 flex items-center justify-between">
                                 <span className="text-xs text-bone">Resolved Account Name:</span>
                                 <span className="text-xs font-bold text-lime font-mono">{sendAccountHolderName}</span>
@@ -948,12 +976,12 @@ export default function Payments() {
                           </div>
                         ) : (
                           <div>
-                            <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Recipient Finova Username or Email</label>
+                            <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Recipient Fintech Username or Email</label>
                             <div className="relative">
                               <span className="absolute left-3 top-3.5 text-stone font-mono">@</span>
                               <input 
                                 type="text"
-                                placeholder="e.g. sarah_finova"
+                                placeholder="e.g. sarah_fintech"
                                 value={sendUserIdentifier}
                                 onChange={(e) => setSendUserIdentifier(e.target.value)}
                                 className="w-full bg-bg-base border border-rule hover:border-lime/40 focus:border-lime py-3 pl-8 pr-3 rounded-2 text-cream font-mono text-sm outline-none transition-colors"
@@ -963,9 +991,9 @@ export default function Payments() {
                         )}
 
                         <div>
-                          <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Transfer Amount ({sendCurrency})</label>
+                          <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Transfer Amount ({activeSourceAcc.currency || "NGN"})</label>
                           <div className="relative">
-                            <span className="absolute left-3 top-3.5 text-lime font-mono font-bold">{sendCurrency === "NGN" ? "₦" : "$"}</span>
+                            <span className="absolute left-3 top-3.5 text-lime font-mono font-bold">{activeSourceAcc.symbol || "₦"}</span>
                             <input 
                               type="number"
                               placeholder="0.00"
@@ -993,7 +1021,98 @@ export default function Payments() {
                         className="w-full bg-lime text-bg-base font-extrabold shadow-[0_2.5px_0_var(--color-lime-deep)] py-4 rounded-2.5 flex items-center justify-center gap-2"
                       >
                         <Send className="w-4 h-4 stroke-[3]" />
-                        Review Transfer ({sendCurrency === "NGN" ? "₦" : "$"}{(sendAmount || 0).toLocaleString()})
+                        Review Transfer ({activeSourceAcc.symbol || "₦"}{(sendAmount || 0).toLocaleString(undefined, { minimumFractionDigits: isCrypto ? 4 : 2 })})
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* CORE CONVERSION FLOW */}
+                  {selectedUtility === "convert" && (
+                    <div className="space-y-6">
+                      <Card className="p-5 space-y-4">
+                        <div>
+                          <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">From Account</label>
+                          <select 
+                            value={convertFromAcc}
+                            onChange={(e) => setConvertFromAcc(e.target.value)}
+                            className="w-full bg-bg-base border border-rule hover:border-lime/40 focus:border-lime p-3 rounded-2 text-cream font-mono text-sm outline-none transition-colors appearance-none"
+                          >
+                            {allAccounts.map(a => (
+                              <option key={`from-${a.id}`} value={a.id}>{a.name} ({a.symbol}{a.balance})</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex justify-center -my-3 relative z-10">
+                          <button 
+                            onClick={() => {
+                              const temp = convertFromAcc;
+                              setConvertFromAcc(convertToAcc);
+                              setConvertToAcc(temp);
+                            }}
+                            className="bg-bg-elev border border-rule-strong rounded-full p-2 hover:border-lime hover:text-lime transition-colors text-bone"
+                          >
+                            <ArrowRightLeft className="w-4 h-4 rotate-90" />
+                          </button>
+                        </div>
+                        <div>
+                          <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">To Account</label>
+                          <select 
+                            value={convertToAcc}
+                            onChange={(e) => setConvertToAcc(e.target.value)}
+                            className="w-full bg-bg-base border border-rule hover:border-lime/40 focus:border-lime p-3 rounded-2 text-cream font-mono text-sm outline-none transition-colors appearance-none"
+                          >
+                            {allAccounts.map(a => (
+                              <option key={`to-${a.id}`} value={a.id}>{a.name} ({a.symbol}{a.balance})</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-[11px] text-bone uppercase tracking-wider mb-1.5 block">Amount to Convert</label>
+                          <input 
+                            type="number"
+                            placeholder="0.00"
+                            value={convertAmount || ""}
+                            onChange={(e) => setConvertAmount(e.target.value ? parseFloat(e.target.value) : null)}
+                            className="w-full bg-bg-base border border-rule hover:border-lime/40 focus:border-lime py-3 px-3 rounded-2 text-cream font-mono text-base font-bold outline-none transition-colors"
+                          />
+                        </div>
+                      </Card>
+
+                      <Button 
+                        onClick={() => {
+                          if (!convertAmount || convertAmount <= 0) {
+                            showToast("Enter a valid amount", "error");
+                            return;
+                          }
+                          if (convertFromAcc === convertToAcc) {
+                            showToast("Select different accounts to convert between", "error");
+                            return;
+                          }
+                          const fromAcc = allAccounts.find(a => a.id === convertFromAcc);
+                          const toAcc = allAccounts.find(a => a.id === convertToAcc);
+                          if (!fromAcc || fromAcc.balance < convertAmount) {
+                            showToast("Insufficient balance", "error");
+                            return;
+                          }
+                          setLastBilledDetails({
+                            utility: "convert",
+                            providerName: "Fintech Swap",
+                            amount: convertAmount,
+                            currency: fromAcc.currency,
+                            target: "Internal Swap",
+                            cashbackEarned: 0,
+                            planName: `Convert to ${toAcc?.name}`,
+                            description: "Account Swap",
+                            details: `To ${toAcc?.name}`,
+                            sourceAccountId: fromAcc.id,
+                            targetAccountId: toAcc?.id
+                          });
+                          setCurrentStep("confirm");
+                        }}
+                        className="w-full bg-lime text-bg-base font-extrabold shadow-[0_2.5px_0_var(--color-lime-deep)] py-4 rounded-2.5 flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw className="w-4 h-4 stroke-[3]" />
+                        Review Conversion
                       </Button>
                     </div>
                   )}
@@ -1011,7 +1130,7 @@ export default function Payments() {
                           }`}
                         >
                           <User className="w-4 h-4" />
-                          Direct Finova Invoicing
+                          Direct Fintech Invoicing
                         </button>
                         <button
                           onClick={() => setRequestType("link")}
@@ -1308,7 +1427,7 @@ export default function Payments() {
                               }}
                               className="w-full bg-rule-soft hover:bg-rule hover:text-cream border border-rule-strong py-3 text-xs font-bold text-bone rounded-2 transition-all flex items-center justify-center gap-2"
                             >
-                              ⚡ Simulate Scanning Vendor QR Code Invoice
+                              <Zap className="w-5 h-5" /> Simulate Scanning Vendor QR Code Invoice
                             </button>
                           )}
 
@@ -1348,8 +1467,8 @@ export default function Payments() {
                           </div>
 
                           <div className="space-y-1">
-                            <span className="text-xs text-lime font-mono font-bold">@adewale_finova</span>
-                            <h4 className="text-sm font-bold text-cream">Finova Direct Deposit QR Code</h4>
+                            <span className="text-xs text-lime font-mono font-bold">@adewale_fintech</span>
+                            <h4 className="text-sm font-bold text-cream">Fintech Direct Deposit QR Code</h4>
                             <p className="text-xs text-bone max-w-sm mx-auto">
                               Let another user capture this display code with their camera scanner to instantly trigger a secure, borderless fiat transfer to your credit pool.
                             </p>
@@ -1357,7 +1476,7 @@ export default function Payments() {
 
                           <button
                             onClick={() => {
-                              navigator.clipboard.writeText("https://finova.pay/user/adewale_finova");
+                              navigator.clipboard.writeText("https://fintech.pay/user/adewale_fintech");
                               showToast("Direct QR share link copied!", "success");
                             }}
                             className="bg-bg-elev hover:bg-rule/30 border border-rule py-2 px-4 rounded-pill text-[10px] text-cream font-bold transition-all mx-auto inline-flex items-center gap-1.5"
@@ -1385,7 +1504,7 @@ export default function Payments() {
                   {selectedUtility === "data" && (
                     <div className="bg-indigo-950/40 border border-indigo-900/50 rounded-3 p-4 flex items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <span className="bg-indigo-500/25 text-indigo-400 text-[10px] px-2 py-0.5 rounded-pill font-bold tracking-wide uppercase">FLASH SALES 🔥</span>
+                        <span className="bg-indigo-500/25 text-indigo-400 text-[10px] px-2 py-0.5 rounded-pill font-bold tracking-wide uppercase flex items-center gap-1">FLASH SALES <Flame className="w-3 h-3" /></span>
                         <h4 className="text-sm font-bold text-cream">500MB Social Bundle Night Cap</h4>
                         <p className="text-xs text-indigo-200/80 max-w-md">Get full social networks instant connectivity active for 30 Days at ₦200 only.</p>
                       </div>
@@ -1884,11 +2003,11 @@ export default function Payments() {
                 <div className="lg:col-span-4 space-y-6">
                   {/* Premium tip bar matching the ussd guidelines */}
                   <Card className="p-5 space-y-4 border-lime-line/20 bg-lime-tint/10">
-                    <div className="w-10 h-10 rounded-full bg-lime/10 text-lime flex items-center justify-center font-display font-medium">💡</div>
+                    <div className="w-10 h-10 rounded-full bg-lime/10 text-lime flex items-center justify-center font-display font-medium"><Lightbulb className="w-5 h-5"/></div>
                     <div>
                       <h4 className="text-sm font-bold text-cream">Instant Cashback System</h4>
                       <p className="text-xs text-bone leading-relaxed mt-1">
-                        We reward you for every utilities payment made on Finova. Accrued cashback accumulates inside your Reward Pool and can be redeemed seamlessly during review checkout!
+                        We reward you for every utilities payment made on Fintech. Accrued cashback accumulates inside your Reward Pool and can be redeemed seamlessly during review checkout!
                       </p>
                     </div>
                     
@@ -2003,7 +2122,7 @@ export default function Payments() {
                       <div className="flex items-center gap-3">
                         <Wallet className="w-5 h-5 text-lime" />
                         <div className="text-left">
-                          <div className="text-xs font-bold text-cream">Finova Fiat Wallet (NGN)</div>
+                          <div className="text-xs font-bold text-cream">Fintech Fiat Wallet (NGN)</div>
                           <div className="text-[10px] text-stone font-mono mt-0.5">Balance: ₦{nairaBalance.toLocaleString()} / ${(nairaBalance / 1500).toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
                         </div>
                       </div>
@@ -2287,9 +2406,10 @@ export default function Payments() {
               <h3 className="font-display font-bold text-cream text-lg mb-4">Send & Receive Core Services</h3>
               <div className="grid grid-cols-2 gap-3">
                 <TransferOption icon={<Send/>} title="Send Money" sub="To bank or user account" onClick={() => handleStartPayment("Send Money")} />
+                <TransferOption icon={<ArrowRightLeft/>} title="Convert Funds" sub="Swap between NGN, USD, BTC..." onClick={() => handleStartPayment("Convert")} />
                 <TransferOption icon={<Download/>} title="Request Money" sub="Request from contacts" onClick={() => handleStartPayment("Request Money")} />
                 <TransferOption icon={<Globe/>} title="Global Transfer" sub="To 50+ countries" onClick={() => handleStartPayment("Global Transfer")} />
-                <TransferOption icon={<QrCode/>} title="Scan to Pay" sub="Using Finova secure QR" onClick={() => handleStartPayment("Scan to Pay")} />
+                <TransferOption icon={<QrCode/>} title="Scan to Pay" sub="Using Fintech secure QR" onClick={() => handleStartPayment("Scan to Pay")} />
               </div>
             </Card>
 

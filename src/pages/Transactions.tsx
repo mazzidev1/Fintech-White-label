@@ -30,13 +30,13 @@ const DEFAULT_TRANSACTIONS: Transaction[] = [
   { id: 4, type: "transfer", title: "Sent to Sarah", date: "Oct 22, 6:45 PM", amount: "-$150.00", status: "Completed", details: "P2P instant ledger transfer", refId: "TX-7711202-TRN", receiver: "Sarah Connor (Verified User)" },
   { id: 5, type: "stock", title: "Bought Apple (AAPL)", date: "Oct 20, 11:30 AM", amount: "-$1,752.40", status: "Completed", details: "Market purchase of 10.0 shares of AAPL", refId: "TX-210452-STK", fee: "$0.00 commission", sender: "USD Checking Account", receiver: "NASDAQ Exchange" },
   { id: 6, type: "stock", title: "Sold Tesla (TSLA)", date: "Oct 19, 4:10 PM", amount: "+$420.90", status: "Completed", details: "Market sale of 2.0 shares of TSLA", refId: "TX-941120-STK", fee: "$0.00 commission", sender: "NYSE Desk", receiver: "USD Checking Account" },
-  { id: 7, type: "crypto", title: "Swap ETH to USDC", date: "Oct 18, 9:15 AM", amount: "+$1,724.85", status: "Completed", details: "DEX Swap order routed through Finova Aggregator Node (0.5 ETH paid)", refId: "TX-00918-DEX", fee: "0.005 ETH ($17.25)", network: "Ethereum Mainnet" },
+  { id: 7, type: "crypto", title: "Swap ETH to USDC", date: "Oct 18, 9:15 AM", amount: "+$1,724.85", status: "Completed", details: "DEX Swap order routed through Fintech Aggregator Node (0.5 ETH paid)", refId: "TX-00918-DEX", fee: "0.005 ETH ($17.25)", network: "Ethereum Mainnet" },
   { id: 8, type: "staking", title: "Staked in Ethereum 2.0", date: "Oct 17, 3:00 PM", amount: "-2.00 ETH", status: "Completed", details: "Locked 2.0 ETH inside verified Liquid Staking validator pool", refId: "TX-81102-STK", fee: "0.002 ETH", network: "Beacon Chain Staking" },
   { id: 9, type: "staking", title: "ETH Staking Reward Claim", date: "Oct 16, 12:00 PM", amount: "+0.045 ETH", status: "Completed", details: "APY reward distribution claimed into crypto checking wallet", refId: "TX-49221-STK", fee: "0.0001 ETH", network: "Beacon Chain" },
   { id: 10, type: "savings", title: "Interest Paid — High Yield", date: "Oct 15, 8:00 AM", amount: "+$45.20", status: "Completed", details: "Accrued monthly savings APY yield (5.20%) on Cash", refId: "TX-61245-SAV", fee: "$0.00" },
-  { id: 11, type: "coop", title: "Co-op Vanguard Pledging", date: "Oct 12, 10:00 AM", amount: "-$2,500.00", status: "Completed", details: "Locked liquidity pool pledge in community cooperative reserve for 30 days @ 8.00% APY", refId: "TX-20211-COP", sender: "USD Checking Account", receiver: "Finova Cooperative Vanguard Fund" },
+  { id: 11, type: "coop", title: "Co-op Vanguard Pledging", date: "Oct 12, 10:00 AM", amount: "-$2,500.00", status: "Completed", details: "Locked liquidity pool pledge in community cooperative reserve for 30 days @ 8.00% APY", refId: "TX-20211-COP", sender: "USD Checking Account", receiver: "Fintech Cooperative Vanguard Fund" },
   { id: 12, type: "loan", title: "Instant Collateral Loan approved", date: "Oct 08, 2:30 PM", amount: "+$5,000.00", status: "Completed", details: "Collateralized debt disbursement against portfolio APY security", refId: "TX-19022-LN", fee: "$0.00 disbursement fee", receiver: "USD Checking Account" },
-  { id: 13, type: "loan", title: "Loan installment repayment", date: "Oct 05, 9:00 AM", amount: "-$420.30", status: "In Review", details: "Monthly loan repayment on principal + 4.5% APR interest", refId: "TX-551100-LN", sender: "USD Checking Account", receiver: "Finova Lending Treasury" },
+  { id: 13, type: "loan", title: "Loan installment repayment", date: "Oct 05, 9:00 AM", amount: "-$420.30", status: "In Review", details: "Monthly loan repayment on principal + 4.5% APR interest", refId: "TX-551100-LN", sender: "USD Checking Account", receiver: "Fintech Lending Treasury" },
   { id: 14, type: "card", title: "Amazon Purchase", date: "Oct 12, 11:20 AM", amount: "-$124.90", status: "Pending", details: "Prime Next-Day Delivery Order #104-94821", refId: "TX-3311241-CRD", sender: "Debit Card ****5521", receiver: "Amazon.com Inc." },
   { id: 15, type: "card", title: "Uber Disputed Charge", date: "Sep 28, 10:45 PM", amount: "-$85.00", status: "Disputed", details: "Unrecognized airport surge charge under dispute investigation ticket IP-9921", refId: "TX-291124-CRD", sender: "Debit Card ****5521" }
 ];
@@ -60,13 +60,13 @@ export default function Transactions() {
   const [isDisputingLoading, setIsDisputingLoading] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("finova_transactions");
+    const saved = localStorage.getItem("fintech_transactions");
     let txsList = DEFAULT_TRANSACTIONS;
     if (saved) {
       txsList = JSON.parse(saved);
       setTransactions(txsList);
     } else {
-      localStorage.setItem("finova_transactions", JSON.stringify(DEFAULT_TRANSACTIONS));
+      localStorage.setItem("fintech_transactions", JSON.stringify(DEFAULT_TRANSACTIONS));
       setTransactions(DEFAULT_TRANSACTIONS);
     }
 
@@ -80,7 +80,7 @@ export default function Transactions() {
   }, [location]);
 
   const saveTxs = (list: Transaction[]) => {
-    localStorage.setItem("finova_transactions", JSON.stringify(list));
+    localStorage.setItem("fintech_transactions", JSON.stringify(list));
     setTransactions(list);
   };
 
@@ -168,12 +168,12 @@ Verified secure on public ledger.
       case "card": return <CreditCard className="w-5 h-5 text-amber-500" />;
       case "swap": return <ArrowRightLeft className="w-5 h-5 text-lime" />;
       case "transfer": return <ArrowUpRight className="w-5 h-5 text-blue-400" />;
-      case "stock": return <TrendingUp className="w-5 h-5 text-emerald-400" />;
+      case "stock": return <TrendingUp className="w-5 h-5 text-lime" />;
       case "crypto": return <Gem className="w-5 h-5 text-purple-400" />;
       case "staking": return <Gem className="w-5 h-5 text-[#627EEA]" />;
       case "savings": return <PiggyBank className="w-5 h-5 text-lime" />;
       case "coop": return <Users className="w-5 h-5 text-teal-400" />;
-      case "loan": return <Landmark className="w-5 h-5 text-rose-400" />;
+      case "loan": return <Landmark className="w-5 h-5 text-red-400" />;
       default: return <FileText className="w-5 h-5 text-bone" />;
     }
   };
@@ -499,7 +499,7 @@ Verified secure on public ledger.
                   <div className="pt-3 border-t border-dashed border-gray-400 text-center text-[8px] text-gray-400 leading-relaxed uppercase">
                     System Autographed Verification Code:<br/>
                     <span className="font-mono text-gray-500 font-extrabold px-1">HM-AX2-9Z921-X9A</span>
-                    <div className="mt-2 flex items-center justify-center gap-1 text-emerald-800">
+                    <div className="mt-2 flex items-center justify-center gap-1 text-bg-elev">
                       <ShieldCheck className="w-3.5 h-3.5" /> SECURED BY FINOVA CORE CRYPTONET
                     </div>
                   </div>

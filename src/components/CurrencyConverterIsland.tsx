@@ -78,7 +78,7 @@ export function CurrencyConverterIsland() {
             <div className="flex items-center justify-between pb-2 border-b border-rule-soft">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-lime animate-pulse" />
-                <span className="text-xs font-bold uppercase tracking-widest text-[#55F085] flex items-center gap-1.5 font-mono">
+                <span className="text-xs font-bold uppercase tracking-widest text-lime flex items-center gap-1.5 font-mono">
                   <Calculator className="w-3.5 h-3.5" /> FX Island Engine
                 </span>
               </div>
@@ -169,15 +169,15 @@ export function CurrencyConverterIsland() {
         whileTap={{ scale: 0.95 }}
         className={`flex items-center gap-2.5 px-4 h-11 rounded-full cursor-pointer transition-all shadow-2xl border ${
           isOpen 
-            ? "bg-[#55F085]/10 text-lime border-[#55F085]/40" 
-            : "bg-[#0C0D0E]/90 hover:bg-[#121316] text-[#55F085] border-lime/30"
+            ? "bg-lime/10 text-lime border-lime/40" 
+            : "bg-[#0C0D0E]/90 hover:bg-[#121316] text-lime border-lime/30"
         }`}
       >
         <Calculator className="w-4 h-4 shrink-0 text-lime" />
         <span className="text-xs font-mono font-bold uppercase tracking-wider select-none shrink-0">
           FX convert
         </span>
-        <span className="w-1.5 h-1.5 rounded-full bg-[#55F085] animate-pulse shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse shrink-0" />
       </motion.button>
     </div>
   );

@@ -86,7 +86,7 @@ function HeroSection() {
 
                <div className="absolute top-32 left-0 w-80 p-6 rounded-3 bg-gradient-to-br from-[#1a1c20] to-[#0f1013] shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-rule z-30 hover:-translate-y-2 transition-transform transform-gpu -rotate-[4deg]">
                   <div className="flex justify-between items-center mb-10">
-                     <div className="text-xl font-display font-bold text-cream">Finova Card</div>
+                     <div className="text-xl font-display font-bold text-cream">Fintech Card</div>
                      <div className="text-2xl italic font-bold text-lime">VISA</div>
                   </div>
                   <div className="font-mono text-2xl tracking-widest text-cream mb-6">4521 8933 2194 ••••</div>
@@ -141,7 +141,7 @@ function ProductsSection() {
           <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">
             Everything you need. <br/> Nothing you <i className="font-serif font-normal italic text-bone">don't.</i>
           </h2>
-          <p className="text-bone leading-relaxed">Stop bouncing between 5 different apps to manage your money. Finova combines your bank, broker, and crypto wallet securely.</p>
+          <p className="text-bone leading-relaxed">Stop bouncing between 5 different apps to manage your money. Fintech combines your bank, broker, and crypto wallet securely.</p>
         </FadeIn>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -249,7 +249,7 @@ function CardsSection() {
          <div className="relative h-[300px] sm:h-[400px] flex items-center justify-center perspective-[1000px] order-2 lg:order-1">
             <div className="absolute w-[300px] sm:w-[360px] aspect-[1.58] rounded-[20px] bg-gradient-to-br from-[#1a1c20] to-[#0f1013] border border-rule shadow-[0_20px_50px_rgba(0,0,0,0.5)] rotate-[12deg] transform-gpu translate-z-[100px] flex flex-col justify-between p-6 sm:p-8 z-20 transition-transform hover:rotate-0 hover:translate-z-[150px] duration-500">
                <div className="flex justify-between items-center">
-                  <div className="text-lg sm:text-xl font-display font-bold text-cream">Finova Black</div>
+                  <div className="text-lg sm:text-xl font-display font-bold text-cream">Fintech Black</div>
                   <div className="text-xl sm:text-2xl italic font-bold text-lime">VISA</div>
                </div>
                <div>
@@ -263,7 +263,7 @@ function CardsSection() {
             
             <div className="absolute w-[300px] sm:w-[360px] aspect-[1.58] rounded-[20px] bg-[#1e2329] border border-slate-700 shadow-xl -rotate-[5deg] transform-gpu translate-x-12 -translate-y-8 flex flex-col justify-between p-6 sm:p-8 opacity-80 z-10 transition-transform hover:rotate-0 hover:translate-x-16 hover:-translate-y-12 duration-500">
                <div className="flex justify-between items-center">
-                  <div className="text-lg sm:text-xl font-display font-bold text-cream">Finova Euro</div>
+                  <div className="text-lg sm:text-xl font-display font-bold text-cream">Fintech Euro</div>
                   <div className="text-xl sm:text-2xl italic font-bold text-white">VISA</div>
                </div>
                <div>

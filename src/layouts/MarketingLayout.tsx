@@ -66,7 +66,7 @@ export function MarketingLayout() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link to="/" className="text-xl font-display font-bold text-cream tracking-tight flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-lime text-bg-base flex items-center justify-center font-bold">F</div>
-            Finova
+            Fintech
           </Link>
           <div className="hidden md:flex items-center space-x-8 text-sm font-medium text-bone">
             <Link to="/features" className="hover:text-lime transition-colors">Products</Link>
